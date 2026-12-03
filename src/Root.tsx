@@ -7,11 +7,15 @@ import '@fontsource/ibm-plex-mono';
 import { Composition } from 'remotion';
 import { EndCard } from './EndCard';
 import { DryRun } from './dryrun/DryRun';
+import { SF1Hook, SF2Hidden, SF3Squeeze } from './page001/StyleFrames';
 import { TOTAL_SECONDS } from './dryrun/timing';
 
 // TCP master spec: 9:16, 1080x1920, 30 fps
 export const Root: React.FC = () => (
   <>
+  <Composition id="P001-SF1-Hook" component={SF1Hook} durationInFrames={30} fps={30} width={1080} height={1920} />
+  <Composition id="P001-SF2-HiddenWorld" component={SF2Hidden} durationInFrames={90} fps={30} width={1080} height={1920} />
+  <Composition id="P001-SF3-Squeeze" component={SF3Squeeze} durationInFrames={30} fps={30} width={1080} height={1920} />
   <Composition id="DryRun" component={DryRun} durationInFrames={Math.round(TOTAL_SECONDS * 30)} fps={30} width={1080} height={1920} />
   <Composition id="EndCard" component={EndCard} durationInFrames={75} fps={30} width={1080} height={1920}
     defaultProps={{ page: 'VOL. 01 / PAGE 001' }} />
