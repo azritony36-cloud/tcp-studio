@@ -25,3 +25,7 @@ Code entry point: `src/library/index.ts`.
 | Pimple states | rig | same | `pimpleSize`, `mark` (healing to a flat mark), `pimple2` |
 | SkinSection v2 | environment | `src/page001/SkinSection.tsx` | Adds `swell`, `breach`, `escape`, `fill`, `inflame` |
 | Music + SFX generator | audio | `audio/music/page001/make_score.py` | Cue times read from the narration timing |
+| SignatureWatermark | brand (official asset) | `src/library/BrandAssets.tsx` | Official tcp. signature (paper + Acid Yellow underline) on an Ink contrast plate; 150 px (min 80); top-right at y 200, inside the Shorts safe area |
+| TCPEndCard | brand / closing | same | Electric Blue "Stay curious." → page-turn reveal → official Logo System 01 wordmark on paper → TCPSubscribeCTA. Preview: composition `LIB-TCPEndCard` |
+| TCPSubscribeCTA | brand / CTA | same | Acid Yellow button, Electric Blue type, official c. icon; slide-up, one soft press → "Subscribed ✦"; "Turn the next page." (~2.3 s, once per video). Preview: `LIB-TCPSubscribeCTA` |
+| Official logo web copies | brand | `public/brand/` | Tightly cropped from `brand/logos/official/`; `tcp_signature_blue/ink.png` are one-colour variants (lettering + underline same colour, per Guidelines p.5) |

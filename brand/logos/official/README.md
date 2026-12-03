@@ -8,5 +8,5 @@
 
 These are the founder's official files. Use them as supplied; do not redraw or recolour without founder approval. Vector (SVG) masters are still pending.
 
-## Open item: watermark underline colour (do not change yet)
-In PAGE 001 Pilot Draft V1 the on-video `tcp.` watermark has a **blue** underline on light backgrounds. The official V2 logo uses **yellow**. The founder is confirming the rule with ChatGPT. **No change has been made.** When it is decided, update `Watermark` in `src/library/Editorial.tsx` (and `src/EndCard.tsx` if needed), then re-render.
+## Watermark underline: resolved 3 Dec 2026
+The video watermark now uses the official V2 signature file itself (paper lettering + Acid Yellow underline) on an Ink contrast plate, which follows Guidelines p.5: yellow underline on dark. It is no longer recreated with text. For light backgrounds without a plate, use the one-colour variants `public/brand/tcp_signature_blue.png` or `tcp_signature_ink.png`.

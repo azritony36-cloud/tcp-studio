@@ -1,10 +1,10 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Easing, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { EndCard } from '../../EndCard';
 import { EngraveDefs, SkinSection } from '../SkinSection';
 import { Hand, INK, NEUTRAL, PAPER, Pose, Protagonist, YELLOW } from '../poc/Protagonist';
 import { BathroomWall, Mirror } from '../../library/Bathroom';
-import { Captions, Fingertip, Headline, Label, MONO, SERIF, Watermark, appear } from '../../library/Editorial';
+import { Captions, Fingertip, Headline, Label, MONO, SERIF, appear } from '../../library/Editorial';
+import { SignatureWatermark, TCPEndCard } from '../../library/BrandAssets';
 import { FollicleWorld } from '../../library/FollicleWorld';
 import { backOut, kf } from '../../library/motion';
 import timing from './narration_timing.json';
@@ -156,7 +156,7 @@ const RiskCard: React.FC<{ T: number }> = ({ T }) => {
   const o = appear(T, rows[0][2] - 0.1, S(11) - 0.7);
   if (o <= 0) return null;
   return (
-    <div style={{ position: 'absolute', top: 250, left: 80, background: PAPER, border: `4px solid ${INK}`, boxShadow: `8px 8px 0 ${INK}`, padding: '18px 26px', opacity: Math.min(1, o) }}>
+    <div style={{ position: 'absolute', top: 330, left: 80, background: PAPER, border: `4px solid ${INK}`, boxShadow: `8px 8px 0 ${INK}`, padding: '18px 26px', opacity: Math.min(1, o) }}>
       <div style={{ fontFamily: MONO, fontSize: 24, letterSpacing: 4, opacity: 0.7, marginBottom: 6 }}>WHAT SQUEEZING CAN DO</div>
       {rows.map(([icon, text, at], i) => {
         const s = appear(T, at - 0.05, S(11) - 0.7);
@@ -180,7 +180,7 @@ const Calendar: React.FC<{ T: number }> = ({ T }) => {
   const pages = ['TODAY', 'DAYS LATER', 'WEEKS LATER'];
   const k = Math.min(2, Math.max(0, Math.floor((T - at) / 1.0) + 1));
   return (
-    <div style={{ position: 'absolute', top: 250, left: 80, width: 330, opacity: Math.min(1, o), transform: `rotate(-3deg)` }}>
+    <div style={{ position: 'absolute', top: 330, left: 80, width: 330, opacity: Math.min(1, o), transform: `rotate(-3deg)` }}>
       <div style={{ background: '#C9433B', height: 44, border: `4px solid ${INK}`, borderBottom: 'none' }} />
       <div style={{ background: PAPER, border: `4px solid ${INK}`, boxShadow: `8px 8px 0 ${INK}`, padding: '22px 10px', textAlign: 'center',
         fontFamily: SERIF, fontSize: 52, color: INK }}>{pages[k]}</div>
@@ -233,7 +233,7 @@ export const Episode: React.FC = () => {
                     <g>
                       <Label t={T} at={wt(3, 'hair') - 0.05} out={wt(4, 'oil') + 1.0} x={110} y={420} tx={wall[0]} ty={wall[1]} text="HAIR FOLLICLE" />
                       <Label t={T} at={wt(4, 'oil')} out={wt(5, 'bacteria') + 1.1} x={90} y={1190} tx={gland[0]} ty={gland[1]} text="OIL (SEBUM)" />
-                      <Label t={T} at={wt(4, 'dead')} out={wt(5, 'inflammation') - 0.15} x={920} y={1190} tx={plug[0]} ty={plug[1]} text="DEAD SKIN CELLS" align="right" />
+                      <Label t={T} at={wt(4, 'dead')} out={wt(5, 'inflammation') - 0.45} x={920} y={1190} tx={plug[0]} ty={plug[1]} text="DEAD SKIN CELLS" align="right" />
                       <Label t={T} at={wt(5, 'bacteria')} out={PULL[0]} x={900} y={420} tx={bug[0]} ty={bug[1]} text="C. ACNES BACTERIA" align="right" />
                       <Label t={T} at={wt(5, 'inflammation')} out={PULL[0]} x={920} y={1190} tx={redWall[0]} ty={redWall[1]} text="INFLAMMATION" align="right" />
                     </g>
@@ -256,17 +256,17 @@ export const Episode: React.FC = () => {
       </svg>
 
       {/* typography */}
-      <Headline t={T} at={0.15} out={DIVE0 + 0.35} kicker="VOL. 01 · PAGE 001" words={['What', 'happens', 'when', 'you', 'POP', 'a', 'pimple?']} hi="POP" size={74} />
+      <Headline t={T} at={0.15} out={DIVE0 + 0.35} kicker="VOL. 01 · PAGE 001" words={['What', 'happens', 'when', 'you', 'POP', 'a', 'pimple?']} hi="POP" size={74} top={330} />
       {showMicro && pull < 0.5 && T > WIPE1[1] && <FigTag text="FIG. 01 — INSIDE A HAIR FOLLICLE" />}
       {showCross && T > PULL[1] && T < S(8) - 0.1 && <FigTag text="FIG. 02 — THE SQUEEZE" />}
-      <Headline t={T} at={S(8) - 0.05} out={S(9) + 0.7} words={['But', "here's", 'the', 'CATCH.']} hi="CATCH" size={96} top={300} />
+      <Headline t={T} at={S(8) - 0.05} out={S(9) + 0.7} words={['But', "here's", 'the', 'CATCH.']} hi="CATCH" size={96} top={330} />
       <RiskCard T={T} />
       <Calendar T={T} />
-      <Headline t={T} at={S(13) - 0.05} out={END - 0.3} words={['RESIST', 'the', 'squeeze.']} hi="RESIST" size={84} />
+      <Headline t={T} at={S(13) - 0.05} out={END - 0.3} words={['RESIST', 'the', 'squeeze.']} hi="RESIST" size={84} top={330} />
       {T < END && <Captions t={T} caps={capData.captions as never} />}
-      {T < END && <Watermark />}
+      {T < END && <SignatureWatermark />}
 
-      <Sequence from={Math.round(END * fps)}><EndCard page="VOL. 01 / PAGE 001" /></Sequence>
+      <Sequence from={Math.round(END * fps)}><TCPEndCard page="VOL. 01 / PAGE 001" turnAt={E(16) + 0.1 - END} ctaAt={E(16) + 1.45 - END} /></Sequence>
 
       {/* audio: narration dominant; synthesised music bed and effects underneath; sonic logo on the end card */}
       <Audio src={staticFile('page001/narration_edit.wav')} />
@@ -278,5 +278,5 @@ export const Episode: React.FC = () => {
 };
 
 const FigTag: React.FC<{ text: string }> = ({ text }) => (
-  <div style={{ position: 'absolute', top: 160, left: 70, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: INK, background: PAPER, padding: '4px 12px', border: `2px solid ${INK}` }}>{text}</div>
+  <div style={{ position: 'absolute', top: 226, left: 70, fontFamily: MONO, fontSize: 26, letterSpacing: 3, color: INK, background: PAPER, padding: '4px 12px', border: `2px solid ${INK}` }}>{text}</div>
 );
