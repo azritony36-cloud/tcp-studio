@@ -71,6 +71,11 @@ logos = {
       (pad(paper_flip(0.32, flutters=4, bright=0.8) * 0.6, 0.14, T), -0.3),
       (pad(bell(A4, 1.4, warm=4500) * 0.6, 0.48, T), 0.0),
       (pad(bell(E5, 1.3, warm=4500) * 0.3, 0.50, T), 0.1)),
+  # 3s. Short cut of #3 for Shorts: click -> warm bell, no page flip. ~1.0 s
+  '03s_living_dictionary_short': lambda T=1.0: stereo(
+      (pad(type_click() * 0.8, 0.00, T), 0.25),
+      (pad(bell(A4, 0.95, warm=4500) * 0.6, 0.10, T), 0.0),
+      (pad(bell(E5, 0.9, warm=4500) * 0.3, 0.11, T), 0.1)),
 }
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
