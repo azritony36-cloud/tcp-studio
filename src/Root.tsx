@@ -18,7 +18,7 @@ import { TOTAL_SECONDS } from './dryrun/timing';
 export const Root: React.FC = () => (
   <>
   <Composition id="LIB-TCPEndCard" component={TCPEndCard} durationInFrames={160} fps={30} width={1080} height={1920} defaultProps={{ page: 'VOL. 01 / PAGE 001', turnAt: 1.2, ctaAt: 2.4 }} />
-  <Composition id="LIB-TCPSubscribeCTA" component={() => <AbsoluteFill style={{ background: '#F8F5ED', alignItems: 'center', justifyContent: 'center' }}><TCPSubscribeCTA /></AbsoluteFill>} durationInFrames={75} fps={30} width={1080} height={1920} />
+  <Composition id="LIB-TCPSubscribeCTA" component={() => <AbsoluteFill style={{ background: '#2639ED', alignItems: 'center', justifyContent: 'center' }}><TCPSubscribeCTA /></AbsoluteFill>} durationInFrames={75} fps={30} width={1080} height={1920} />
   <Composition id="P001-Episode" component={Episode} durationInFrames={EPISODE_SECONDS * 30} fps={30} width={1080} height={1920} />
   <Composition id="P001-POC-Hook" component={HookPOC} durationInFrames={300} fps={30} width={1080} height={1920} />
   <Composition id="P001-SF1-Hook" component={SF1Hook} durationInFrames={30} fps={30} width={1080} height={1920} />
