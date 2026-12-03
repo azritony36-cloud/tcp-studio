@@ -1,14 +1,14 @@
 {
  "page": "P001",
- "status": "DRAFT PUBLISHING KIT, awaiting founder approval",
+ "status": "FINAL COPY, awaiting founder approval",
  "files": {
   "video": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.mp4",
-  "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.en.srt",
+  "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.en.srt",
   "thumbnail": null
  },
  "metadata": {
   "title": "What Really Happens When You Pop a Pimple?",
-  "description": "You popped it. Problem solved… right?\nBeneath your skin, one tiny hair follicle tells a very different story.\nFollow the squeeze all the way down and discover why the smallest bump can leave the longest mark.\n\n✦ Stay curious. Turn the next page.\n\nVOL. 01 · PAGE 001 · Inside Your Body\n\nSources\n• American Academy of Dermatology: Pimple popping: https://www.aad.org/public/diseases/acne/skin-care/popping\n• AAD: Why only a dermatologist should pop a pimple: https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it\n• NIH NIAMS: Acne: https://www.niams.nih.gov/health-topics/acne\n\nGeneral education, not medical advice. For painful or lasting acne, see a dermatologist.\nNarrated with a synthetic AI voice. Original animation by The Curious Page.\n\n#Shorts #SkinScience #Acne #InsideYourBody",
+  "description": "You popped it. Problem solved… right?\nBeneath your skin, one tiny hair follicle tells a very different story.\nFollow the squeeze all the way down and discover why the smallest bump can leave the longest mark.\n\n✦ Stay curious. Turn the next page.\n\nVOL. 01 · PAGE 001 · Inside Your Body\n\nSources\n• American Academy of Dermatology: Pimple popping, why only a dermatologist should do it: https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it\n• American Academy of Dermatology: Tips to treat a deep, painful pimple: https://www.aad.org/public/diseases/acne/diy/treat-deep-painful-pimple\n• NIH NIAMS: Acne: https://www.niams.nih.gov/health-topics/acne\n\nGeneral education, not medical advice. For painful or lasting acne, see a dermatologist.\nNarrated with a synthetic AI voice. Original animation by The Curious Page.\n\n#Shorts #SkinScience #Acne #InsideYourBody",
   "tags": [
    "pimple",
    "popping pimples",
@@ -51,12 +51,12 @@
   "pinned_comment": "Welcome to the next page. ✦\nHonest question: are you a popper or a patient waiter?",
   "sources": [
    {
-    "title": "American Academy of Dermatology: Pimple popping",
-    "url": "https://www.aad.org/public/diseases/acne/skin-care/popping"
+    "title": "American Academy of Dermatology: Pimple popping, why only a dermatologist should do it",
+    "url": "https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it"
    },
    {
-    "title": "AAD: Why only a dermatologist should pop a pimple",
-    "url": "https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it"
+    "title": "American Academy of Dermatology: Tips to treat a deep, painful pimple",
+    "url": "https://www.aad.org/public/diseases/acne/diy/treat-deep-painful-pimple"
    },
    {
     "title": "NIH NIAMS: Acne",

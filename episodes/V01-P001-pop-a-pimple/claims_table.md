@@ -28,7 +28,7 @@ All of it is simplified and non-graphic. There is no blood, no pus shown as real
 **Note on the narrator:** Sterling is never presented as a doctor or expert. The video gives general information, not medical advice.
 
 Sources (AAD pages were checked online this session; the NIAMS and DermNet entries are standard references and should be re-opened in the final QC):
-- AAD, Pimple popping: https://www.aad.org/public/diseases/acne/skin-care/popping
+- AAD, Pimple popping: https://www.aad.org/public/diseases/acne/diy/treat-deep-painful-pimple
 - AAD, Pimple popping: why only a dermatologist should do it: https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it
 - AAD, How to treat a painful pimple at home: https://aad.org/news/how-to-treat-painful-pimple-home
 - NIH NIAMS, Acne: https://www.niams.nih.gov/health-topics/acne
