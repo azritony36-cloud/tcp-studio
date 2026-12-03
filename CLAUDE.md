@@ -20,6 +20,7 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - AI disclosure is used on every upload where the platform asks for it.
 
 ## How work is done here
+- **House episode pattern (founder-approved): `templates/TCP_Episode_Pattern_V1.md`.** Follow it for every new episode; reference build is PAGE 001 (`episodes/V01-P001-pop-a-pimple/`, `src/page001/episode/Episode.tsx`, `src/library/`).
 - For any video / episode work, delegate to the `tcp-video-producer` agent (`.claude/agents/`).
 - Before writing a motion prompt, use the `motion-prompt-library` skill for proven references, then write a new on-brand prompt.
 - Episodes live in `episodes/<VOL>-<PAGE>-<slug>/`, tracked in `episodes/LOG.md`; brief template in `templates/episode-brief.md`.
