@@ -15,7 +15,8 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - Format: 9:16, 1080×1920, H.264, 30 fps, 60–90 s, 3 posts/week, English narration + subtitles, one consistent licensed AI narrator voice.
 - Content mix: Inside Your Body 40% · Everyday Why 30% · What If? 20% (label as speculative) · Untold Pages 10%.
 - Brand rules: `brand/brand-bible.md` (summary of `brand/TCP_Brand_Guidelines_V1.pdf`). Logo PNGs in `brand/logos/` are concept references, not approved masters.
-- Pending from the brand guide: clean SVG masters, avatar/banner/handle clearance, narrator audition + sonic signature, trademark check, three pilot stories.
+- Voice + sonic identity: `audio/TCP_Voice_and_Sonic_Audition_Pack_V1.md` (shortlists, 3.6 cr Stage B quote, 3 code-synthesised sonic logo drafts in `audio/sonic-logo/`). Pending founder choice.
+- Pending from the brand guide: clean SVG masters, avatar/banner/handle clearance, trademark check, three pilot stories.
 - AI disclosure is used on every upload where the platform asks for it.
 
 ## How work is done here
@@ -28,6 +29,6 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - Never spend generation credits or publish anything without the producer's approval.
 
 ## Cloud environment notes
-- The Default cloud environment allows these extra hosts: docs.google.com, download.blender.org, hairline.lucasmarkes.com, api.openverse.org, createmotion.io, scenes.design, motion-graphics.org, academy.codearia.com.
+- The Default cloud environment allows these extra hosts: docs.google.com, download.blender.org, hairline.lucasmarkes.com, api.openverse.org, createmotion.io, scenes.design, motion-graphics.org, academy.codearia.com, cdn.higgsfield.ai and d1xarpci4ikg0w.cloudfront.net (Higgsfield voice previews).
 - Not allowed yet: cdn.jsdelivr.net (use local GSAP/fonts), Hugging Face (WhisperX / ComfyUI model downloads) and download.pytorch.org.
 - No GPU in cloud sessions: heavy AI generation goes to Higgsfield; Blender renders with Cycles.
