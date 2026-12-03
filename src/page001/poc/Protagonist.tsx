@@ -16,6 +16,9 @@ export type Pose = {
   pimpleGlow: number;             // 0..1
   shoulder?: number;              // shoulder raise px
   hairLag?: number;               // secondary hair swing, degrees
+  pimpleSize?: number;            // 0 gone .. 1 normal .. 1.4 swollen
+  mark?: number;                  // 0 red pimple .. 1 flat brownish mark left after healing
+  pimple2?: number;               // 0..1 a new small spot (right temple), for "next time"
 };
 
 export const NEUTRAL: Pose = { gazeX: 0, gazeY: 0, blink: 0, squint: 0, browL: 0, browR: 0, browTilt: 0,
@@ -84,10 +87,28 @@ export const Protagonist: React.FC<{ p: Pose }> = ({ p }) => {
           <ellipse cx={-70} cy={-150} rx={70} ry={26} fill="#FFF3E6" opacity={0.25} />
         </g>
         <path d={HEAD} fill="none" stroke={INK} strokeWidth={6} />
-        {/* pimple */}
-        <circle cx={118} cy={78} r={24 + p.pimpleGlow * 24} fill="#E2614F" opacity={0.2 * p.pimpleGlow} />
-        <circle cx={118} cy={78} r={9} fill="#D9503F" stroke={INK} strokeWidth={2.5} />
-        <circle cx={115} cy={75} r={3} fill="#FFE7DA" />
+        {/* pimple: size + healing into a flat mark (non-graphic) */}
+        {(() => {
+          const ps = p.pimpleSize ?? 1, mk = p.mark ?? 0;
+          const col = mk > 0 ? `rgb(${Math.round(217 - 70 * mk)},${Math.round(80 + 20 * mk)},${Math.round(63 + 10 * mk)})` : '#D9503F';
+          return (
+            <g transform="translate(118 78)">
+              <circle r={24 + p.pimpleGlow * 24} fill="#E2614F" opacity={0.2 * p.pimpleGlow} />
+              {mk > 0 && <ellipse rx={15} ry={12} fill={col} opacity={0.55 * mk} />}
+              {ps > 0.05 && (<g transform={`scale(${ps})`}>
+                <circle r={9} fill={col} stroke={INK} strokeWidth={2.5 / Math.max(ps, 0.5)} opacity={1 - mk * 0.6} />
+                <circle cx={-3} cy={-3} r={3} fill="#FFE7DA" opacity={1 - mk} />
+              </g>)}
+            </g>
+          );
+        })()}
+        {(p.pimple2 ?? 0) > 0.02 && (
+          <g transform={`translate(44 196) scale(${p.pimple2})`}>
+            <circle r={26} fill="#E2614F" opacity={0.18} />
+            <circle r={8} fill="#D9503F" stroke={INK} strokeWidth={2.5} />
+            <circle cx={-3} cy={-3} r={2.6} fill="#FFE7DA" />
+          </g>
+        )}
         <g transform={`rotate(${p.hairLag ?? 0} 0 -120)`}>
         {/* hair: swept wavy fringe */}
         <path d="M-205 -30 C-240 -230 -110 -330 30 -320 C190 -316 262 -200 214 -40 C206 -120 180 -160 140 -178
@@ -112,19 +133,44 @@ export const Protagonist: React.FC<{ p: Pose }> = ({ p }) => {
   );
 };
 
-// Cartoon hand in a pinch pose (thumb and index finger). open: 0 = tips together, 1 = apart
+// Cartoon hand in a pinch pose (thumb and index finger). open: 0 = tips together, 1 = apart.
+// v2: tapered fingers with nails and knuckle creases, curled back fingers, cuff, soft shading.
 export const Hand: React.FC<{ x: number; y: number; rot: number; open: number }> = ({ x, y, rot, open }) => {
-  const tipGap = 18 + open * 46;
-  const finger = (d: string) => (<g><path d={d} fill="none" stroke={INK} strokeWidth={50} strokeLinecap="round" /><path d={d} fill="none" stroke={SKIN} strokeWidth={39} strokeLinecap="round" /></g>);
+  const tipGap = 16 + open * 44;
+  const finger = (d: string, w: number) => (<g>
+    <path d={d} fill="none" stroke={INK} strokeWidth={w + 10} strokeLinecap="round" />
+    <path d={d} fill="none" stroke={SKIN} strokeWidth={w} strokeLinecap="round" />
+  </g>);
+  const nail = (x0: number, y0: number, a: number) => (
+    <g transform={`translate(${x0} ${y0}) rotate(${a})`}>
+      <path d="M-11 -6 Q0 -14 11 -6 L9 6 Q0 9 -9 6 Z" fill="#F8DCCB" stroke={INK} strokeWidth={2.5} />
+      <path d="M-6 -6 Q0 -9 6 -6" fill="none" stroke="#fff" strokeWidth={2} opacity={0.8} />
+    </g>
+  );
+  const ty = -92 + tipGap;
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
-      <path d="M-40 110 L-70 460 L110 460 L80 110 Z" fill={BLUE} stroke={INK} strokeWidth={5} />
-      <path d="M-50 112 L90 112" stroke={YELLOW} strokeWidth={10} />
-      <rect x={-70} y={-10} width={150} height={130} rx={60} fill={SKIN} stroke={INK} strokeWidth={5} />
-      {finger(`M-20 10 Q-70 -110 -150 -92`)}
-      {finger(`M-50 70 Q-120 60 -150 ${-92 + tipGap}`)}
-      <path d="M-158 -104 q-10 10 -2 22" fill="none" stroke={INK} strokeWidth={3} />
-      <path d="M10 20 q30 10 50 0 M10 50 q30 10 50 0" fill="none" stroke={INK} strokeWidth={3} opacity={0.4} />
+      {/* sleeve + cuff */}
+      <path d="M-46 110 L-74 470 L118 470 L86 110 Z" fill={BLUE} stroke={INK} strokeWidth={5} />
+      <path d="M-46 110 L-74 470 L-10 470 L-6 110 Z" fill={INK} opacity={0.12} />
+      <path d="M-50 114 L92 114" stroke={YELLOW} strokeWidth={12} />
+      {/* curled middle/ring/little fingers behind the palm */}
+      {[0, 1, 2].map((k) => (
+        <ellipse key={k} cx={64 - k * 4} cy={6 + k * 30} rx={34} ry={17} fill={SKIN} stroke={INK} strokeWidth={4.5} />
+      ))}
+      {/* palm */}
+      <path d="M-74 40 C-78 -6 -40 -22 10 -16 C60 -10 86 20 82 70 C78 110 40 126 -8 124 C-52 122 -72 92 -74 40 Z" fill={SKIN} stroke={INK} strokeWidth={5} />
+      <path d="M10 -16 C60 -10 86 20 82 70 C78 110 40 126 -8 124 C30 100 50 50 10 -16 Z" fill={SKIN_SH} opacity={0.5} />
+      {/* index finger: two segments, tapered */}
+      {finger('M-24 6 Q-60 -80 -100 -98', 40)}
+      {finger('M-100 -98 Q-128 -104 -146 -94', 34)}
+      <path d="M-62 -60 q12 -6 18 4 M-98 -112 q8 8 4 20" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.55} />
+      {nail(-150, -96, -100)}
+      {/* thumb */}
+      {finger(`M-52 76 Q-104 70 -126 ${(ty + 70) / 2 + 6}`, 42)}
+      {finger(`M-126 ${(ty + 70) / 2 + 6} Q-142 ${ty + 14} -146 ${ty + 2}`, 36)}
+      {nail(-146, ty + 4, -80)}
+      <path d="M-30 40 q20 16 46 8" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.4} />
     </g>
   );
 };

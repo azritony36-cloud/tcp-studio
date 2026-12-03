@@ -18,3 +18,10 @@ Code entry point: `src/library/index.ts`.
 | Hook plate | image (AI) | `public/page001/hook_plate.png` | Higgsfield job 97ceda51-4b15-4385-b1ae-7b19c7a1a856 |
 | Sonic logo | audio | `audio/sonic-logo/master/` | The Living Dictionary (main 1.9 s, short 1.0 s) |
 | Narrator | voice spec | `governance/narrator.md` | Sterling |
+| FollicleWorld | environment (story-driven) | `src/library/FollicleWorld.tsx` | Props oil / cells / bact / inflame / camY / camS, so each narration line changes the scene |
+| BathroomWall, Mirror | environment | `src/library/Bathroom.tsx` | Mirror takes children (character + hand) |
+| Label, Headline, Captions, Watermark, Fingertip | editorial UI / rig | `src/library/Editorial.tsx` | Labels follow their targets; captions are one line, mobile-sized |
+| Hand v2 | rig | `src/page001/poc/Protagonist.tsx` | Tapered fingers, nails, knuckles, curled fingers, cuff |
+| Pimple states | rig | same | `pimpleSize`, `mark` (healing to a flat mark), `pimple2` |
+| SkinSection v2 | environment | `src/page001/SkinSection.tsx` | Adds `swell`, `breach`, `escape`, `fill`, `inflame` |
+| Music + SFX generator | audio | `audio/music/page001/make_score.py` | Cue times read from the narration timing |

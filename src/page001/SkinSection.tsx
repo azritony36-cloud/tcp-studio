@@ -96,16 +96,18 @@ export const Particle: React.FC<{ p: P; scale?: number }> = ({ p, scale = 1 }) =
  * squeeze: 0 = untouched blocked, inflamed follicle; 1 = fingers pressing, wall breaks, contents pushed deeper.
  * Draws in a 1080-wide coordinate space, top of the skin surface at y0.
  */
-export const SkinSection: React.FC<{ y0?: number; squeeze?: number; t?: number }> = ({ y0 = 640, squeeze = 0, t = 0 }) => {
+export const SkinSection: React.FC<{ y0?: number; squeeze?: number; t?: number; breach?: number; escape?: number; swell?: number; inflame?: number; fill?: number }> =
+  ({ y0 = 640, squeeze = 0, t = 0, breach, escape, swell = 1, inflame = 1, fill = 1 }) => {
+  const br = breach ?? squeeze, es = escape ?? squeeze;
   const cx = 540;
   const sq = squeeze;
-  const bump = 34 * (1 - sq * 0.5);          // raised surface over the pimple
+  const bump = 34 * swell * (1 - sq * 0.5);          // raised surface over the pimple
   const press = 46 * sq;                      // finger dents
   const surf = `M0 ${y0} C200 ${y0 - 6} ${330} ${y0 + press} ${400} ${y0 + press} C${450} ${y0 + press} ${470} ${y0 - bump} ${cx} ${y0 - bump}
     C${610} ${y0 - bump} ${630} ${y0 + press} ${680} ${y0 + press} C${750} ${y0 + press} ${880} ${y0 - 6} 1080 ${y0}`;
   const epiBottom = y0 + 105;
   const bottom = y0 + 640;
-  const bw = 112 - sq * 20;                    // half-width of the swollen follicle
+  const bw = 70 + 42 * swell - sq * 20;                    // half-width of the swollen follicle
   const by = y0 + 175;                         // centre of the swelling
   const parts = makeParticles(46, bw - 24, 110);
   const deeper = makeParticles(16, 70, 40, 23);
@@ -130,12 +132,12 @@ export const SkinSection: React.FC<{ y0?: number; squeeze?: number; t?: number }
         </g>
       ))}
       {/* inflammation halo */}
-      <ellipse cx={cx} cy={by + 20} rx={bw + 150 + sq * 60} ry={190 + sq * 60} fill="url(#inflame)" />
+      <ellipse cx={cx} cy={by + 20} rx={bw + 150 + br * 90} ry={190 + br * 90} fill="url(#inflame)" opacity={inflame} />
       {/* hair follicle: swollen canal + lower root */}
       <path d={`M${cx - 30} ${y0 - bump + 4} C${cx - bw} ${y0 + 40} ${cx - bw - 10} ${by + 120} ${cx - 34} ${by + 160}
                L${cx - 22} ${y0 + 470} Q${cx} ${y0 + 520} ${cx + 22} ${y0 + 470} L${cx + 34} ${by + 160}
                C${cx + bw + 10} ${by + 120} ${cx + bw} ${y0 + 40} ${cx + 30} ${y0 - bump + 4}`}
-        fill={EPI} stroke={INK} strokeWidth={4} strokeDasharray={sq > 0.5 ? '1400 60 2000' : undefined} />
+        fill={EPI} stroke={INK} strokeWidth={4} strokeDasharray={br > 0.3 ? '1400 60 2000' : undefined} />
       {/* sebaceous glands */}
       {[-1, 1].map((s) => (
         <g key={s} transform={`translate(${cx + s * 95} ${by + 205})`}>
@@ -150,20 +152,20 @@ export const SkinSection: React.FC<{ y0?: number; squeeze?: number; t?: number }
       <path d={`M${cx} ${y0 + 500} C${cx + 6} ${y0 + 300} ${cx - 16} ${y0 + 80} ${cx + 40 + sq * 10} ${y0 - 240}`} fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
       {/* clog contents */}
       <g transform={`translate(${cx} ${by})`}>
-        {parts.map((p, i) => (
+        {parts.slice(0, Math.round(parts.length * fill)).map((p, i) => (
           <g key={i} transform={`translate(${Math.sin(t * 1.3 + i) * 3} ${Math.cos(t * 1.1 + i) * 3})`}><Particle p={p} /></g>
         ))}
       </g>
       {/* when squeezed: the lower wall tears and material is forced deeper into the dermis */}
-      {sq > 0 && (
-        <g opacity={Math.min(1, sq * 1.5)}>
-          <ellipse cx={cx - 170} cy={by + 200} rx={170 * sq} ry={120 * sq} fill="url(#inflame)" />
+      {(br > 0 || es > 0) && (
+        <g>
+          <ellipse cx={cx - 170} cy={by + 200} rx={170 * br} ry={120 * br} fill="url(#inflame)" />
           <path d={`M${cx - bw + 2} ${by + 60} l-14 14 l16 10 l-18 14 l14 14 l-8 16 l22 -4 l10 -30 l-4 -30 z`}
-            fill={DERMIS} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-          <g transform={`translate(${cx - 190} ${by + 150 + 40 * sq})`}>
-            {deeper.map((p, i) => <Particle key={i} p={p} scale={0.75} />)}
+            fill={DERMIS} stroke={INK} strokeWidth={3} strokeLinejoin="round" opacity={Math.min(1, br * 3)} />
+          <g transform={`translate(${cx - 60 - 130 * br} ${by + 60 + 130 * br})`} opacity={Math.min(1, br * 4)}>
+            {deeper.map((p, i) => <Particle key={i} p={{ ...p, x: p.x * (0.4 + 0.6 * br), y: p.y * (0.4 + 0.6 * br) }} scale={0.75} />)}
           </g>
-          <g transform={`translate(${cx - 6} ${y0 - bump - 28})`}>
+          <g transform={`translate(${cx - 6} ${y0 - bump + 10 - 60 * es})`} opacity={Math.min(1, es * 4)}>
             {makeParticles(5, 30, 14, 41).map((p, i) => <Particle key={i} p={p} scale={0.7} />)}
           </g>
         </g>
