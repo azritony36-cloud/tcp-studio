@@ -1,0 +1,7 @@
+whisperx
+librosa
+essentia
+warp-lang
+materialx
+opentimelineio
+manim

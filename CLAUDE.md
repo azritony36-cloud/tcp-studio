@@ -1,0 +1,25 @@
+# TCP Studio — The Curious Page
+
+Production workspace for The Curious Page (TCP.), an English edutainment short-form brand: "Every Question Has a Story." Owner's studio; the team briefs in Bahasa Melayu or English, audience-facing copy is English.
+
+## Project memory (decisions so far)
+- **Production approach: 100% AI visuals + animated graphics.** No live-action shoots and no stock footage as a default. Every frame is either AI-generated (Higgsfield for cinematic/photoreal shots) or code-drawn motion graphics (Remotion, Manim, Three.js, GSAP, Blender, anatomy/hairline figures).
+- Format: 9:16, 1080×1920, H.264, 30 fps, 60–90 s, 3 posts/week, English narration + subtitles, one consistent licensed AI narrator voice.
+- Content mix: Inside Your Body 40% · Everyday Why 30% · What If? 20% (label as speculative) · Untold Pages 10%.
+- Brand rules: `brand/brand-bible.md` (summary of `brand/TCP_Brand_Guidelines_V1.pdf`). Logo PNGs in `brand/logos/` are concept references, not approved masters.
+- Pending from the brand guide: clean SVG masters, avatar/banner/handle clearance, narrator audition + sonic signature, trademark check, three pilot stories.
+- AI disclosure is used on every upload where the platform asks for it.
+
+## How work is done here
+- For any video / episode work, delegate to the `tcp-video-producer` agent (`.claude/agents/`).
+- Before writing a motion prompt, use the `motion-prompt-library` skill for proven references, then write a new on-brand prompt.
+- Episodes live in `episodes/<VOL>-<PAGE>-<slug>/`, tracked in `episodes/LOG.md`; brief template in `templates/episode-brief.md`.
+- Tools and skills installed for production: see `TOOLKIT.md`. Restore them on a fresh machine with `bash setup.sh`.
+- Two code-video engines: **Remotion** (React) and **HyperFrames** (HTML/CSS/GSAP, by HeyGen). House templates: `src/EndCard.tsx` (Remotion end card) and `hyperframes/title-card/` (HyperFrames title card). Run HyperFrames with `HYPERFRAMES_NO_TELEMETRY=1`.
+- House Remotion example: `src/EndCard.tsx` (end card with brand fonts). Render in the cloud with `--browser-executable=/opt/pw-browsers/chromium`.
+- Never spend generation credits or publish anything without the producer's approval.
+
+## Cloud environment notes
+- The Default cloud environment allows these extra hosts: docs.google.com, download.blender.org, hairline.lucasmarkes.com, api.openverse.org, createmotion.io, scenes.design, motion-graphics.org, academy.codearia.com.
+- Not allowed yet: cdn.jsdelivr.net (use local GSAP/fonts), Hugging Face (WhisperX / ComfyUI model downloads) and download.pytorch.org.
+- No GPU in cloud sessions: heavy AI generation goes to Higgsfield; Blender renders with Cycles.

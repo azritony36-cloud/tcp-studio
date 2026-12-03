@@ -1,0 +1,8 @@
+# installed by setup.sh
+/node_modules/
+/.venv/
+/tools/
+# render outputs
+/out/
+/media/
+/episodes/**/renders/
