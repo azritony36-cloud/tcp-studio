@@ -6,9 +6,14 @@ import '@fontsource/inter/400.css';
 import '@fontsource/ibm-plex-mono';
 import { Composition } from 'remotion';
 import { EndCard } from './EndCard';
+import { DryRun } from './dryrun/DryRun';
+import { TOTAL_SECONDS } from './dryrun/timing';
 
 // TCP master spec: 9:16, 1080x1920, 30 fps
 export const Root: React.FC = () => (
+  <>
+  <Composition id="DryRun" component={DryRun} durationInFrames={Math.round(TOTAL_SECONDS * 30)} fps={30} width={1080} height={1920} />
   <Composition id="EndCard" component={EndCard} durationInFrames={75} fps={30} width={1080} height={1920}
     defaultProps={{ page: 'VOL. 01 / PAGE 001' }} />
+  </>
 );
