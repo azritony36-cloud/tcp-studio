@@ -115,7 +115,7 @@ def editorial_problems(ep: dict) -> list:
         if emoji_count(d) > lim:
             errs.append('description: at most one emoji (✦ not counted)')
     pc = e.get('pinned_comment', '')
-    if not pc or len(pc.splitlines()) > 3 or emoji_count(pc) > 1:
+    if not pc or len([l for l in pc.splitlines() if l.strip()]) > 3 or emoji_count(pc) > 1:
         errs.append('pinned_comment: required, 1-3 lines, at most one emoji')
     th = e.get('thumbnail_headline', '')
     if not th or len(th.split()) > 6:
@@ -157,8 +157,13 @@ def youtube():
     return build('youtube', 'v3', credentials=creds, cache_discovery=False)
 
 
-def channel_has_title(yt, title: str):
+def channel_has_title(yt, title: str, expected_handle: str | None = None):
+    """Returns the videoId of an existing upload with this title, else (channel title, None).
+    Refuses (exit) if the authorised channel is not the expected TCP channel."""
     ch = yt.channels().list(part='contentDetails,snippet', mine=True).execute()['items'][0]
+    handle = ch['snippet'].get('customUrl', '')
+    if expected_handle and handle.lower().lstrip('@') != expected_handle.lower().lstrip('@'):
+        sys.exit(f"Refused: authorised channel is {handle or ch['snippet']['title']!r}, expected {expected_handle}")
     uploads = ch['contentDetails']['relatedPlaylists']['uploads']
     req = yt.playlistItems().list(part='snippet', playlistId=uploads, maxResults=50)
     while req is not None:
@@ -168,6 +173,22 @@ def channel_has_title(yt, title: str):
                 return it['snippet']['resourceId']['videoId']
         req = yt.playlistItems().list_next(req, res)
     return ch['snippet']['title'], None
+
+
+def add_to_playlist(yt, page: str, vid: str, name: str | None):
+    """Adds the video to an EXISTING playlist with this exact title (50 units). Never creates playlists."""
+    if not name:
+        return
+    req = yt.playlists().list(part='snippet', mine=True, maxResults=50)
+    while req is not None:
+        res = req.execute()
+        for pl in res.get('items', []):
+            if pl['snippet']['title'].strip().lower() == name.strip().lower():
+                yt.playlistItems().insert(part='snippet', body={'snippet': {'playlistId': pl['id'],
+                    'resourceId': {'kind': 'youtube#video', 'videoId': vid}}}).execute()
+                log(page, 'playlist_added', video_id=vid, playlist=pl['id']); return
+        req = yt.playlists().list_next(req, res)
+    log(page, 'playlist_missing', video_id=vid, playlist=name, note='founder action: create the playlist in YouTube Studio and add the video')
 
 
 def cmd_plan(page: str):
@@ -199,11 +220,11 @@ def cmd_upload(page: str, confirm: str):
     from googleapiclient.http import MediaFileUpload
     from googleapiclient.errors import HttpError
     yt = youtube()
-    dup = channel_has_title(yt, ep['metadata']['title'])
+    dup = channel_has_title(yt, ep['metadata']['title'], ep.get('channel', {}).get('handle'))
     if isinstance(dup, str):
         log(page, 'upload_refused', problems=[f'duplicate: a video with this title already exists ({dup})']); sys.exit(1)
     log(page, 'upload_start', channel=dup[0], sha256=digest)
-    req = yt.videos().insert(part='snippet,status', body=body(ep),
+    req = yt.videos().insert(part='snippet,status', body=body(ep), notifySubscribers=ep.get('notify_subscribers', True),
                              media_body=MediaFileUpload(str(video), mimetype='video/mp4', chunksize=8 << 20, resumable=True))
     res, tries = None, 0
     while res is None:                       # resumable: retries continue the same upload, never start a second one
@@ -227,6 +248,10 @@ def cmd_upload(page: str, confirm: str):
             log(page, 'captions_uploaded', video_id=vid)
         except HttpError as e:
             log(page, 'captions_failed', video_id=vid, status=e.resp.status, reason=str(e)[:300])
+    try:
+        add_to_playlist(yt, page, vid, ep['metadata'].get('playlist'))
+    except HttpError as e:
+        log(page, 'playlist_failed', video_id=vid, status=e.resp.status, reason=str(e)[:300])
     cmd_verify(page, yt)
 
 
@@ -253,7 +278,7 @@ def cmd_verify(page: str, yt=None):
         problems.append('title differs')
     if st.get('selfDeclaredMadeForKids', ep['audience']['made_for_kids']) != ep['audience']['made_for_kids']:
         problems.append('made-for-kids setting differs')
-    log(page, 'verified' if not problems else 'verify_problems', video_id=entry['video_id'], privacy=st.get('privacyStatus'),
+    log(page, 'verified' if not problems else 'verify_problems', video_id=entry['video_id'], url=f"https://youtube.com/shorts/{entry['video_id']}", privacy=st.get('privacyStatus'),
         publish_at=got, upload_status=st.get('uploadStatus'), problems=problems,
         note='containsSyntheticMedia is not returned by videos.list; it was checked in the insert response')
     if problems:

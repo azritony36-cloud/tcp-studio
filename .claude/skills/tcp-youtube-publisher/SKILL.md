@@ -20,7 +20,7 @@ Follow `brand/TCP_Editorial_Publishing_Guidelines_V1.md`:
 - Signatures: ✦ · "Stay curious." · "Turn the next page." · "Welcome to the next page." Minimal emoji.
 - Keep the signatures fixed but write everything else fresh for each episode. Never reuse lines between episodes.
 
-Every episode file must hold all 8 kit items:
+Every episode file must hold all 9 kit items (the 9th is the approved release slot, `schedule.publish_at`):
 1. title
 2. description (PAGE structure, ending with ✦ Stay curious.)
 3. hashtags (3–5, the last line of the description)
@@ -31,6 +31,15 @@ Every episode file must hold all 8 kit items:
 8. publishing metadata
 
 `plan` refuses the episode if any item is missing or breaks a rule.
+
+## Channel and settings guards
+- `channel.handle` in the episode file must be `@TheCuriousPageStudio`. The upload stops if the authorised channel differs.
+- `notify_subscribers` defaults to true.
+- `metadata.playlist` adds the video to an *existing* playlist with that title. Missing playlists are logged as a founder action; the publisher never creates one.
+- These are **not available in the API**, so treat them as founder actions in YouTube Studio:
+  - pinning a comment
+  - comment moderation level
+  - choosing the Shorts cover frame
 
 ## Steps for each episode
 1. After the founder approves the final MP4, write `publishing/episodes/<PAGE>.json`:

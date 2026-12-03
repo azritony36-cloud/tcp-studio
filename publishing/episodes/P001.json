@@ -1,73 +1,73 @@
 {
  "page": "P001",
- "status": "FINAL COPY, awaiting founder approval",
+ "status": "FOUNDER APPROVED (official package 2026-12-03); ready for scheduled publication",
  "files": {
   "video": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.mp4",
   "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.en.srt",
   "thumbnail": null
  },
  "metadata": {
-  "title": "What Really Happens When You Pop a Pimple?",
-  "description": "You popped it. Problem solved… right?\nBeneath your skin, one tiny hair follicle tells a very different story.\nFollow the squeeze all the way down and discover why the smallest bump can leave the longest mark.\n\n✦ Stay curious. Turn the next page.\n\nVOL. 01 · PAGE 001 · Inside Your Body\n\nSources\n• American Academy of Dermatology: Pimple popping, why only a dermatologist should do it: https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it\n• American Academy of Dermatology: Tips to treat a deep, painful pimple: https://www.aad.org/public/diseases/acne/diy/treat-deep-painful-pimple\n• NIH NIAMS: Acne: https://www.niams.nih.gov/health-topics/acne\n\nGeneral education, not medical advice. For painful or lasting acne, see a dermatologist.\nNarrated with a synthetic AI voice. Original animation by The Curious Page.\n\n#Shorts #SkinScience #Acne #InsideYourBody",
+  "title": "What Happens When You Pop a Pimple?",
+  "description": "One tiny squeeze. A whole story beneath your skin.\n\nYou thought it was gone. But what actually happens beneath the surface when you pop a pimple?\n\nLet’s turn the page and find out.\n\n✦ VOL. 01 / PAGE 001\nWhat Happens When You Pop a Pimple?\n\nINSIDE YOUR BODY\n\nEvery Question Has a Story.\n\nSubscribe and turn the next page.\n\nFurther reading:\n\nAmerican Academy of Dermatology — Pimple Popping\nhttps://www.aad.org/public/diseases/acne/skin-care/popping\n\nNHS — Acne\nhttps://www.nhs.uk/conditions/acne/\n\nFor general educational purposes.\n\nAn original AI-assisted storytelling production by The Curious Page Studio.\n\nStay curious. ✦\n\n#TheCuriousPage #StayCurious #Science #HumanBody #Acne",
   "tags": [
-   "pimple",
-   "popping pimples",
-   "acne",
    "what happens when you pop a pimple",
+   "pimple popping science",
+   "acne explained",
    "skin science",
-   "dermatology",
-   "hair follicle",
-   "sebum",
-   "inside your body",
+   "human biology",
+   "human body facts",
+   "science animation",
+   "animated storytelling",
+   "educational shorts",
    "science shorts",
-   "the curious page",
-   "education"
+   "edutainment",
+   "The Curious Page",
+   "Inside Your Body"
   ],
   "category_id": 27,
   "language": "en",
   "hashtags": [
-   "#Shorts",
-   "#SkinScience",
-   "#Acne",
-   "#InsideYourBody"
-  ]
+   "#TheCuriousPage",
+   "#StayCurious",
+   "#Science",
+   "#HumanBody",
+   "#Acne"
+  ],
+  "playlist": "Inside Your Body"
  },
  "audience": {
   "made_for_kids": false,
-  "contains_synthetic_media": true,
-  "note": "contains_synthetic_media=true follows the house rule (disclose AI wherever the platform asks). YouTube defines the flag for realistic altered/synthetic content; the founder may set false for clearly animated episodes."
+  "contains_synthetic_media": false,
+  "note": "Founder package: \"apply the appropriate disclosure setting\". YouTube Help 14328491 (read 2026-12-03): creators do not need to disclose non-realistic content made with AI, e.g. a fully animated video. P001 is a stylised cartoon with an original synthetic narrator (no real person imitated), so the A/S flag is false; AI use is disclosed in the description (\"AI-assisted storytelling production\")."
  },
  "schedule": {
   "publish_at": "2026-12-05T22:00:00+08:00"
  },
  "founder_approval": {
-  "approved": false,
-  "by": null,
-  "date": null
+  "approved": true,
+  "by": "founder",
+  "date": "2026-12-03",
+  "record": "episodes/V01-P001-pop-a-pimple/TCP_PAGE_001_Publishing_Package_V1.md"
  },
  "editorial": {
   "framework": "PAGE",
-  "thumbnail_headline": "Popped it? Not quite.",
-  "pinned_comment": "Welcome to the next page. ✦\nHonest question: are you a popper or a patient waiter?",
+  "thumbnail_headline": "WHAT REALLY HAPPENS?",
+  "pinned_comment": "Be honest. Have you ever popped a pimple even though you knew you probably shouldn’t? 👀\n\nWhat other mysteries about the human body should we explore next?\n\nStay curious. ✦",
   "sources": [
    {
-    "title": "American Academy of Dermatology: Pimple popping, why only a dermatologist should do it",
-    "url": "https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it"
+    "title": "American Academy of Dermatology — Pimple Popping",
+    "url": "https://www.aad.org/public/diseases/acne/skin-care/popping"
    },
    {
-    "title": "American Academy of Dermatology: Tips to treat a deep, painful pimple",
-    "url": "https://www.aad.org/public/diseases/acne/diy/treat-deep-painful-pimple"
-   },
-   {
-    "title": "NIH NIAMS: Acne",
-    "url": "https://www.niams.nih.gov/health-topics/acne"
+    "title": "NHS — Acne",
+    "url": "https://www.nhs.uk/conditions/acne/"
    }
   ],
-  "page_notes": {
-   "P": "title + \"You popped it. Problem solved… right?\"",
-   "A": "one tiny hair follicle tells a different story",
-   "G": "why the smallest bump can leave the longest mark",
-   "E": "✦ Stay curious. Turn the next page."
-  }
- }
+  "thumbnail_note": "Shorts cover: pick a frame from the approved final in the YouTube app (protagonist reaction with the visible spot). Do not regenerate the video."
+ },
+ "channel": {
+  "handle": "@TheCuriousPageStudio",
+  "account": "TCP official Google account"
+ },
+ "notify_subscribers": true
 }
