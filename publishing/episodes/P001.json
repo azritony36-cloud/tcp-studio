@@ -1,0 +1,39 @@
+{
+ "page": "P001",
+ "status": "DRAFT METADATA - awaiting founder approval",
+ "files": {
+  "video": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.mp4",
+  "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.en.srt"
+ },
+ "metadata": {
+  "title": "What Happens When You Pop a Pimple?",
+  "description": "You just popped a pimple. But did you really get rid of it? Let's go beneath your skin.\n\nVOL. 01 / PAGE 001 \u00b7 Inside Your Body\n\nSources: American Academy of Dermatology (AAD), NIH NIAMS, DermNet.\nThis video is general education, not medical advice. For painful or persistent acne, see a dermatologist.\n\nNarration uses a synthetic AI voice; visuals are original animation.\n\nThe Curious Page \u2014 Every question has a story. Stay curious.\n\n#Shorts #Skincare #Science",
+  "tags": [
+   "pimple",
+   "acne",
+   "popping pimples",
+   "skin science",
+   "dermatology",
+   "skincare",
+   "inside your body",
+   "the curious page",
+   "science shorts",
+   "education"
+  ],
+  "category_id": 27,
+  "language": "en"
+ },
+ "audience": {
+  "made_for_kids": false,
+  "contains_synthetic_media": true,
+  "note": "contains_synthetic_media=true follows the house rule (disclose AI wherever the platform asks). YouTube defines the flag for realistic altered/synthetic content; the founder may set false for clearly animated episodes."
+ },
+ "schedule": {
+  "publish_at": "2026-12-05T22:00:00+08:00"
+ },
+ "founder_approval": {
+  "approved": false,
+  "by": null,
+  "date": null
+ }
+}

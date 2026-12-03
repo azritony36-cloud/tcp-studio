@@ -1,0 +1,66 @@
+{
+ "source": "TCP Google Calendar (approved Dec 2026 schedule), mirrored by Claude 2026-12-03. Update both together.",
+ "timezone": "Asia/Kuala_Lumpur (MYT, UTC+8)",
+ "slots": [
+  {
+   "page": "P001",
+   "publish_at": "2026-12-05T22:00:00+08:00",
+   "weekday": "Sat"
+  },
+  {
+   "page": "P002",
+   "publish_at": "2026-12-08T21:00:00+08:00",
+   "weekday": "Tue"
+  },
+  {
+   "page": "P003",
+   "publish_at": "2026-12-10T21:00:00+08:00",
+   "weekday": "Thu"
+  },
+  {
+   "page": "P004",
+   "publish_at": "2026-12-12T22:00:00+08:00",
+   "weekday": "Sat"
+  },
+  {
+   "page": "P005",
+   "publish_at": "2026-12-15T21:00:00+08:00",
+   "weekday": "Tue"
+  },
+  {
+   "page": "P006",
+   "publish_at": "2026-12-17T21:00:00+08:00",
+   "weekday": "Thu"
+  },
+  {
+   "page": "P007",
+   "publish_at": "2026-12-19T22:00:00+08:00",
+   "weekday": "Sat"
+  },
+  {
+   "page": "P008",
+   "publish_at": "2026-12-22T21:00:00+08:00",
+   "weekday": "Tue"
+  },
+  {
+   "page": "P009",
+   "publish_at": "2026-12-24T21:00:00+08:00",
+   "weekday": "Thu"
+  },
+  {
+   "page": "P010",
+   "publish_at": "2026-12-26T22:00:00+08:00",
+   "weekday": "Sat"
+  },
+  {
+   "page": "P011",
+   "publish_at": "2026-12-29T21:00:00+08:00",
+   "weekday": "Tue"
+  },
+  {
+   "page": "P012",
+   "publish_at": "2026-12-31T21:00:00+08:00",
+   "weekday": "Thu"
+  }
+ ]
+}

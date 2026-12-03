@@ -6,3 +6,8 @@
 /out/
 /media/
 /episodes/**/renders/
+# YouTube publisher: never commit OAuth material
+client_secret*.json
+*token*.json
+.youtube/
+.env

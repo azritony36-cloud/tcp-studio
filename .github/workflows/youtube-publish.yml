@@ -1,0 +1,49 @@
+# TCP YouTube publisher. Runs ONLY when the founder starts it by hand (Actions -> TCP YouTube publish -> Run workflow).
+# Credentials live in GitHub encrypted secrets (YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN), never in the repo.
+name: TCP YouTube publish
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "plan (dry run) | upload | verify"
+        required: true
+        default: plan
+        type: choice
+        options: [plan, upload, verify]
+      page:
+        description: "Episode id, e.g. P001"
+        required: true
+      confirm:
+        description: "For upload: type the page id again to confirm"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: youtube-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r publishing/publisher/requirements.txt
+      - name: Run publisher
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          CMD: ${{ inputs.command }}
+          PAGE: ${{ inputs.page }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: python publishing/publisher/tcp_publish.py "$CMD" "$PAGE" --confirm "$CONFIRM"
+      - name: Save ledger and log
+        if: always()
+        run: |
+          git config user.name "tcp-publisher"
+          git config user.email "actions@users.noreply.github.com"
+          git add publishing/ledger.json publishing/logs
+          git diff --cached --quiet || (git commit -m "publish log: ${{ inputs.command }} ${{ inputs.page }}" && git push)

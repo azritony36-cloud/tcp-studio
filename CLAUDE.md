@@ -28,8 +28,9 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - Two code-video engines: **Remotion** (React) and **HyperFrames** (HTML/CSS/GSAP, by HeyGen). House templates: `src/EndCard.tsx` (Remotion end card) and `hyperframes/title-card/` (HyperFrames title card). Run HyperFrames with `HYPERFRAMES_NO_TELEMETRY=1`.
 - House Remotion example: `src/EndCard.tsx` (end card with brand fonts). Render in the cloud with `--browser-executable=/opt/pw-browsers/chromium`.
 - Never spend generation credits or publish anything without the producer's approval.
+- **YouTube publishing:** `tcp-youtube-publisher` skill (`publishing/README.md`). Uploads run only on GitHub Actions started by the founder; private + scheduled publishAt; OAuth secrets only in GitHub encrypted secrets, never in the repo or chat.
 
 ## Cloud environment notes
-- The Default cloud environment allows these extra hosts: docs.google.com, download.blender.org, hairline.lucasmarkes.com, api.openverse.org, createmotion.io, scenes.design, motion-graphics.org, academy.codearia.com, cdn.higgsfield.ai and d1xarpci4ikg0w.cloudfront.net (Higgsfield voice previews).
+- The Default cloud environment allows these extra hosts: docs.google.com, download.blender.org, hairline.lucasmarkes.com, api.openverse.org, createmotion.io, scenes.design, motion-graphics.org, academy.codearia.com, cdn.higgsfield.ai, d1xarpci4ikg0w.cloudfront.net (Higgsfield voice previews), d8j0ntlcm91z4.cloudfront.net (Higgsfield results), developers.google.com and support.google.com (official Google docs; fetch with curl, the web-fetch tool may not see them).
 - Not allowed yet: cdn.jsdelivr.net (use local GSAP/fonts), Hugging Face (WhisperX / ComfyUI model downloads) and download.pytorch.org.
 - No GPU in cloud sessions: heavy AI generation goes to Higgsfield; Blender renders with Cycles.
