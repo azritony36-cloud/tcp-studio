@@ -5,6 +5,8 @@ Commands
   plan    <PAGE>                 Validate the episode file and print the exact API request. No network. (default safe mode)
   upload  <PAGE> --confirm <PAGE> Upload privately with a scheduled publishAt, captions, verify, log, ledger.
   verify  <PAGE>                 Read the video back and check privacy, schedule and metadata.
+  comment <PAGE> --confirm <PAGE> After it is public: post the pinned-comment text (pin it by hand; the API cannot pin).
+  thumbnail <PAGE> --confirm <PAGE> Optional custom thumbnail, after processing has finished.
 
 Gates (all must pass before any upload):
   1. publishing/episodes/<PAGE>.json has "founder_approval": {"approved": true, "by": ..., "date": ...}
@@ -19,7 +21,7 @@ Facts used (official docs, checked 2026-12-03): videos.insert has its own bucket
 1 unit per call); captions.insert = 400 units and needs youtube.force-ssl; publishAt (ISO 8601) only when
 privacyStatus is private; uploads from unverified projects are not forced private.
 """
-import argparse, datetime as dt, hashlib, json, os, sys, time
+import argparse, datetime as dt, hashlib, json, os, re, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,6 +66,7 @@ def validate(page: str, ep: dict, for_upload: bool) -> list:
         errs.append('description must be <= 5000 bytes without < or >')
     if sum(len(t) + (2 if ' ' in t else 0) for t in m['tags']) + max(0, len(m['tags']) - 1) > 500:
         errs.append('tags exceed 500 characters')
+    errs += editorial_problems(ep)
     for k in ('made_for_kids', 'contains_synthetic_media'):
         if not isinstance(ep['audience'].get(k), bool):
             errs.append(f'audience.{k} must be set explicitly (true/false)')
@@ -83,6 +86,45 @@ def validate(page: str, ep: dict, for_upload: bool) -> list:
         appr = ep.get('founder_approval', {})
         if appr.get('approved') is not True or not appr.get('by') or not appr.get('date'):
             errs.append('founder_approval is missing: the founder must approve this exact episode file first')
+    return errs
+
+
+EMOJI = re.compile('[\U0001F300-\U0001FAFF\u2600-\u27BF\U0001F000-\U0001F2FF]')
+
+
+def emoji_count(text: str) -> int:
+    return len([c for c in EMOJI.findall(text) if c != '\u2726'])      # the signature ✦ does not count
+
+
+def editorial_problems(ep: dict) -> list:
+    """TCP Editorial & Publishing Guidelines V1.0 (brand/TCP_Editorial_Publishing_Guidelines_V1.md)."""
+    m, e, errs = ep['metadata'], ep.get('editorial', {}), []
+    d = m['description']
+    if emoji_count(m['title']):
+        errs.append('title: no emoji')
+    if '\u2726' not in d or 'Stay curious.' not in d:
+        errs.append('description must end with identity: ✦ and "Stay curious."')
+    tags = m.get('hashtags', [])
+    if not 3 <= len(tags) <= 5 or not all(t.startswith('#') and ' ' not in t for t in tags):
+        errs.append('hashtags: 3-5 single-word #tags')
+    elif d.strip().splitlines()[-1].split() != tags:
+        errs.append('hashtags must be the last line of the description, in the same order')
+    if not 8 <= len(m['tags']) <= 15:
+        errs.append('SEO tags: 8-15')
+    for k, lim in (('description', 1), ):
+        if emoji_count(d) > lim:
+            errs.append('description: at most one emoji (✦ not counted)')
+    pc = e.get('pinned_comment', '')
+    if not pc or len(pc.splitlines()) > 3 or emoji_count(pc) > 1:
+        errs.append('pinned_comment: required, 1-3 lines, at most one emoji')
+    th = e.get('thumbnail_headline', '')
+    if not th or len(th.split()) > 6:
+        errs.append('thumbnail_headline: required, at most 6 words')
+    for src in e.get('sources', []):
+        if src['url'] not in d:
+            errs.append(f"source not linked in description: {src['url']}")
+    if ep.get('pillar_requires_sources', True) and not e.get('sources'):
+        errs.append('sources: required for this episode (set pillar_requires_sources=false only if no factual claims)')
     return errs
 
 
@@ -134,6 +176,7 @@ def cmd_plan(page: str):
     video = ROOT / ep['files']['video']
     out = {'page': page, 'mode': 'DRY RUN (no network)', 'request': body(ep), 'video': str(video.relative_to(ROOT)),
            'video_sha256': sha256(video) if video.exists() else None, 'captions': ep['files'].get('captions'),
+           'editorial': {k: ep.get('editorial', {}).get(k) for k in ('thumbnail_headline', 'pinned_comment')},
            'founder_approved': ep.get('founder_approval', {}).get('approved') is True,
            'already_in_ledger': any(u['page'] == page or (video.exists() and u['sha256'] == sha256(video)) for u in ledger()['uploads']),
            'quota_estimate': {'videos.insert': '1 upload (own bucket, 100/day)', 'captions.insert': 400, 'reads': '~3-5 units'},
@@ -217,10 +260,56 @@ def cmd_verify(page: str, yt=None):
         sys.exit(1)
 
 
+def entry_for(page: str) -> dict:
+    e = next((u for u in ledger()['uploads'] if u['page'] == page), None)
+    if not e:
+        sys.exit(f'{page} is not in the ledger')
+    return e
+
+
+def cmd_comment(page: str, confirm: str):
+    """Post the pinned-comment text once the video is public. Pinning itself must be done by hand (not in the API)."""
+    if confirm != page:
+        sys.exit(f'Refused: --confirm must repeat the page id ({page}).')
+    ep, entry = load(page), entry_for(page)
+    if entry.get('comment_id'):
+        sys.exit(f"Refused: comment already posted ({entry['comment_id']})")
+    yt = youtube()
+    st = yt.videos().list(part='status', id=entry['video_id']).execute()['items'][0]['status']
+    if st.get('privacyStatus') != 'public':
+        sys.exit('Refused: the video is not public yet; run this after the scheduled publish time.')
+    res = yt.commentThreads().insert(part='snippet', body={'snippet': {'videoId': entry['video_id'],
+        'topLevelComment': {'snippet': {'textOriginal': ep['editorial']['pinned_comment']}}}}).execute()
+    led = ledger()
+    for u in led['uploads']:
+        if u['page'] == page:
+            u['comment_id'] = res['id']
+    LEDGER.write_text(json.dumps(led, indent=2) + '\n')
+    log(page, 'comment_posted', video_id=entry['video_id'], comment_id=res['id'], next_step='Pin it by hand in YouTube Studio or the app')
+
+
+def cmd_thumbnail(page: str, confirm: str):
+    """Set a custom thumbnail (optional). For Shorts, only after processing has succeeded."""
+    from googleapiclient.http import MediaFileUpload
+    if confirm != page:
+        sys.exit(f'Refused: --confirm must repeat the page id ({page}).')
+    ep, entry = load(page), entry_for(page)
+    th = ep['files'].get('thumbnail')
+    if not th or not (ROOT / th).exists():
+        sys.exit('No thumbnail file set in files.thumbnail')
+    yt = youtube()
+    pd = yt.videos().list(part='processingDetails', id=entry['video_id']).execute()['items'][0].get('processingDetails', {})
+    if pd.get('processingStatus') != 'succeeded':
+        sys.exit(f"Refused: processing is {pd.get('processingStatus')}; try again later")
+    yt.thumbnails().set(videoId=entry['video_id'], media_body=MediaFileUpload(str(ROOT / th))).execute()
+    log(page, 'thumbnail_set', video_id=entry['video_id'], file=th)
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['plan', 'upload', 'verify'])
+    ap.add_argument('command', choices=['plan', 'upload', 'verify', 'comment', 'thumbnail'])
     ap.add_argument('page', help='e.g. P001')
     ap.add_argument('--confirm', default='')
     a = ap.parse_args()
-    {'plan': lambda: cmd_plan(a.page), 'upload': lambda: cmd_upload(a.page, a.confirm), 'verify': lambda: cmd_verify(a.page)}[a.command]()
+    {'plan': lambda: cmd_plan(a.page), 'upload': lambda: cmd_upload(a.page, a.confirm), 'verify': lambda: cmd_verify(a.page),
+     'comment': lambda: cmd_comment(a.page, a.confirm), 'thumbnail': lambda: cmd_thumbnail(a.page, a.confirm)}[a.command]()

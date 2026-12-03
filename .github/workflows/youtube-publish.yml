@@ -5,11 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "plan (dry run) | upload | verify"
+        description: "plan (dry run) | upload | verify | comment | thumbnail"
         required: true
         default: plan
         type: choice
-        options: [plan, upload, verify]
+        options: [plan, upload, verify, comment, thumbnail]
       page:
         description: "Episode id, e.g. P001"
         required: true

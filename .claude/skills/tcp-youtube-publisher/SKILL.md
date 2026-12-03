@@ -13,6 +13,25 @@ Code: `publishing/publisher/tcp_publish.py`. Run on GitHub Actions: `.github/wor
 - Uploads are always `private` with `publishAt`. YouTube makes the video public at the slot. Nothing is ever made public directly.
 - One episode file = one upload. The ledger (`publishing/ledger.json`) and a live title check block duplicates.
 
+## Editorial standard (required)
+Follow `brand/TCP_Editorial_Publishing_Guidelines_V1.md`:
+- International English; curious, intelligent, witty, imaginative; short and punchy.
+- **PAGE** framework: Provoke curiosity → Awaken interest → Give a reason to discover → End with identity.
+- Signatures: ✦ · "Stay curious." · "Turn the next page." · "Welcome to the next page." Minimal emoji.
+- Keep the signatures fixed but write everything else fresh for each episode. Never reuse lines between episodes.
+
+Every episode file must hold all 8 kit items:
+1. title
+2. description (PAGE structure, ending with ✦ Stay curious.)
+3. hashtags (3–5, the last line of the description)
+4. SEO tags (8–15)
+5. `editorial.pinned_comment`
+6. `editorial.thumbnail_headline` (≤ 6 words)
+7. `editorial.sources` (each URL linked in the description; must match the episode's claims table)
+8. publishing metadata
+
+`plan` refuses the episode if any item is missing or breaks a rule.
+
 ## Steps for each episode
 1. After the founder approves the final MP4, write `publishing/episodes/<PAGE>.json`:
    - Copy `P001.json` and fill in the title (≤ 100 characters), description (≤ 5000 bytes, no < or >) and tags (≤ 500 characters).
@@ -21,7 +40,8 @@ Code: `publishing/publisher/tcp_publish.py`. Run on GitHub Actions: `.github/wor
 2. Run `python3 publishing/publisher/tcp_publish.py plan <PAGE>`. It is a dry run with no network. Show the founder the plan output.
 3. The founder approves: set `founder_approval` → `{approved: true, by: "founder", date}`. Do this only on the founder's explicit instruction. Commit and push.
 4. The founder runs the workflow with `command=upload`, `page=<PAGE>`, `confirm=<PAGE>`. The run uploads privately with publishAt, adds captions, reads the video back to verify, and commits the ledger and log.
-5. Report the outcome from `publishing/logs/publish_log.jsonl`: video id, privacy, publishAt and any problems. Update `episodes/LOG.md`.
+5. After the video goes public, the founder runs `command=comment` to post the pinned-comment text, then **pins it by hand**, because the YouTube API cannot pin comments. A custom thumbnail is optional: `command=thumbnail`, only after processing has finished.
+6. Report the outcome from `publishing/logs/publish_log.jsonl`: video id, privacy, publishAt and any problems. Update `episodes/LOG.md`.
 
 ## Facts (official Google docs, checked 2026-12-03)
 - `videos.insert`: dedicated quota bucket, 1 unit per call, default 100 uploads per day per project. `captions.insert` costs 400 units out of 10,000 per day; `videos.list` costs 1.

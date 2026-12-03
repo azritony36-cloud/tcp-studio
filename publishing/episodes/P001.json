@@ -1,27 +1,36 @@
 {
  "page": "P001",
- "status": "DRAFT METADATA - awaiting founder approval",
+ "status": "DRAFT PUBLISHING KIT, awaiting founder approval",
  "files": {
   "video": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.mp4",
-  "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.en.srt"
+  "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_PilotDraft_v1.en.srt",
+  "thumbnail": null
  },
  "metadata": {
-  "title": "What Happens When You Pop a Pimple?",
-  "description": "You just popped a pimple. But did you really get rid of it? Let's go beneath your skin.\n\nVOL. 01 / PAGE 001 \u00b7 Inside Your Body\n\nSources: American Academy of Dermatology (AAD), NIH NIAMS, DermNet.\nThis video is general education, not medical advice. For painful or persistent acne, see a dermatologist.\n\nNarration uses a synthetic AI voice; visuals are original animation.\n\nThe Curious Page \u2014 Every question has a story. Stay curious.\n\n#Shorts #Skincare #Science",
+  "title": "What Really Happens When You Pop a Pimple?",
+  "description": "You popped it. Problem solved… right?\nBeneath your skin, one tiny hair follicle tells a very different story.\nFollow the squeeze all the way down and discover why the smallest bump can leave the longest mark.\n\n✦ Stay curious. Turn the next page.\n\nVOL. 01 · PAGE 001 · Inside Your Body\n\nSources\n• American Academy of Dermatology: Pimple popping: https://www.aad.org/public/diseases/acne/skin-care/popping\n• AAD: Why only a dermatologist should pop a pimple: https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it\n• NIH NIAMS: Acne: https://www.niams.nih.gov/health-topics/acne\n\nGeneral education, not medical advice. For painful or lasting acne, see a dermatologist.\nNarrated with a synthetic AI voice. Original animation by The Curious Page.\n\n#Shorts #SkinScience #Acne #InsideYourBody",
   "tags": [
    "pimple",
-   "acne",
    "popping pimples",
+   "acne",
+   "what happens when you pop a pimple",
    "skin science",
    "dermatology",
-   "skincare",
+   "hair follicle",
+   "sebum",
    "inside your body",
-   "the curious page",
    "science shorts",
+   "the curious page",
    "education"
   ],
   "category_id": 27,
-  "language": "en"
+  "language": "en",
+  "hashtags": [
+   "#Shorts",
+   "#SkinScience",
+   "#Acne",
+   "#InsideYourBody"
+  ]
  },
  "audience": {
   "made_for_kids": false,
@@ -35,5 +44,30 @@
   "approved": false,
   "by": null,
   "date": null
+ },
+ "editorial": {
+  "framework": "PAGE",
+  "thumbnail_headline": "Popped it? Not quite.",
+  "pinned_comment": "Welcome to the next page. ✦\nHonest question: are you a popper or a patient waiter?",
+  "sources": [
+   {
+    "title": "American Academy of Dermatology: Pimple popping",
+    "url": "https://www.aad.org/public/diseases/acne/skin-care/popping"
+   },
+   {
+    "title": "AAD: Why only a dermatologist should pop a pimple",
+    "url": "https://www.aad.org/public/diseases/acne-and-rosacea/pimple-popping-why-only-a-dermatologist-should-do-it"
+   },
+   {
+    "title": "NIH NIAMS: Acne",
+    "url": "https://www.niams.nih.gov/health-topics/acne"
+   }
+  ],
+  "page_notes": {
+   "P": "title + \"You popped it. Problem solved… right?\"",
+   "A": "one tiny hair follicle tells a different story",
+   "G": "why the smallest bump can leave the longest mark",
+   "E": "✦ Stay curious. Turn the next page."
+  }
  }
 }

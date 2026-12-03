@@ -53,6 +53,21 @@ tcp_publish.py: gates ─► upload PRIVATE + publishAt ─► captions ─► r
 - **Dry run:** `plan` validates everything and prints the exact API request with no network. It also runs in Actions with `command=plan`.
 - **Calendar link:** `publishing/schedule.json` mirrors the 12 approved slots in the TCP Google Calendar. Reading the calendar directly would need another OAuth scope; that can be added later if wanted.
 
+## 4b. Editorial checks (Editorial & Publishing Guidelines V1.0)
+`plan` and `upload` refuse an episode unless all 8 kit items are present and valid:
+- title with no emoji
+- description ending with ✦ and "Stay curious."
+- 3–5 hashtags on the last line of the description
+- 8–15 SEO tags
+- a pinned comment of 1–3 lines
+- a thumbnail headline of 6 words or fewer
+- every source URL linked in the description
+- the metadata
+
+Extra commands:
+- `comment`: posts the pinned-comment text after the video is public (`commentThreads.insert`, 50 units). **Pinning is manual**, because the API has no pin method.
+- `thumbnail`: sets an optional custom thumbnail after processing, through `thumbnails.set`, which officially supports Shorts.
+
 ## 5. Founder actions (one-time, about 15 minutes, signed in as the TCP account)
 1. Open the **Personal mode onboarding** page: https://console.cloud.google.com/auth/overview/personal
    - Create a new project, e.g. `tcp-publisher`.

@@ -47,7 +47,8 @@ Rule: **Entertainment first. Education through storytelling. Accuracy always.** 
 3. Quote the narration cost, get founder approval, generate, then run `edit_narration.py` and `make_captions.py` (captions JSON + SRT).
 4. Build `src/<page>/episode/Episode.tsx` from the library (`src/library/`). Reuse the rigs, environments, Label/Headline/Captions and FollicleWorld-style state-driven scenes.
 5. Render a contact sheet of stills (about 18 frames), fix issues, then render the MP4 and loudnorm it.
-6. Deliver the MP4, final narration, SRT, source, `asset_and_source_register.md` and `production_cost.md`. Commit, push and send to the founder. Never publish.
+6. Write the publishing kit in `publishing/episodes/<PAGE>.json` per `brand/TCP_Editorial_Publishing_Guidelines_V1.md` and run `tcp_publish.py plan`.
+7. Deliver the MP4, final narration, SRT, source, `asset_and_source_register.md` and `production_cost.md`. Commit, push and send to the founder. Never publish.
 
 ## Budget
 - Code-made by default (0 credits). Paid AI only with a quote and founder approval.

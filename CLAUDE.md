@@ -14,6 +14,7 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - **Production approach: 100% AI visuals + animated graphics.** No live-action shoots and no stock footage as a default. Every frame is either AI-generated (Higgsfield for cinematic/photoreal shots) or code-drawn motion graphics (Remotion, Manim, Three.js, GSAP, Blender, anatomy/hairline figures).
 - Format: 9:16, 1080×1920, H.264, 30 fps, 60–90 s, 3 posts/week, English narration + subtitles, one consistent licensed AI narrator voice.
 - Content mix: Inside Your Body 40% · Everyday Why 30% · What If? 20% (label as speculative) · Untold Pages 10%.
+- **Editorial & Publishing Identity V1.0 (founder-approved): `brand/TCP_Editorial_Publishing_Guidelines_V1.md`.** Five identities (visual, voice, sonic, motion, editorial); PAGE copy framework; ✦ / Stay curious. / Turn the next page. / Welcome to the next page.; 8-item publishing kit per episode.
 - Brand rules: `brand/brand-bible.md` (summary of `brand/TCP_Brand_Guidelines_V1.pdf`). Logo PNGs in `brand/logos/` are concept references, not approved masters.
 - **Narrator: Sterling** (Higgsfield preset `dc382508-c8bd-443c-8cb2-46e57b8d2e6f`, ElevenLabs v4 Turbo, defaults). Spec and rules: `governance/narrator.md`. **Sonic logo: The Living Dictionary** (founder-chosen), masters in `audio/sonic-logo/master/` (1.9 s main + 1.0 s short). Audition pack: `audio/TCP_Voice_and_Sonic_Audition_Pack_V1.md`.
 - Pending from the brand guide: clean SVG masters, avatar/banner/handle clearance, trademark check, three pilot stories.
