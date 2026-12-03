@@ -2,8 +2,10 @@
 
 Production workspace for The Curious Page (TCP.), an English edutainment short-form brand: "Every Question Has a Story." Owner's studio; the team briefs in Bahasa Melayu or English, audience-facing copy is English.
 
-## Governance (LOCKED)
-- **Founder-Led Triangle Operating Model** (`governance/TCP_Governance_Founder_Led_Triangle.md`): Founder = sole owner and final decision-maker; ChatGPT = creative and strategic collaborator; Claude = technical and production collaborator; the two AIs are equal, with no hierarchy.
+## Governance
+Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decision register D001–D028), pending Blueprint V1.1 ratification. PAGE 001: code-first, Remotion only, Higgsfield cap 15 credits (all attempts counted), no production until gates G0–G2 pass.
+
+- **Founder-Led Triangle Operating Model** (`governance/TCP_Governance_Founder_Led_Triangle.md`): Founder = sole owner, Executive Producer and final decision-maker; ChatGPT and Claude = equal AI collaborators who may contribute across strategy, creativity, research, production, operations and QA, allocated by capability.
 - The founder owns 100% of everything (brand, IP, assets, files, code, accounts, revenue, data). Any repo, storage or account Claude sets up must be under the founder's ownership.
 - Founder approval is required for material spend, publishing and irreversible actions. No direct AI-to-AI contact: use the handover template.
 - Say "task lead", never "owner", for an AI's responsibility.
