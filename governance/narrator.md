@@ -1,7 +1,7 @@
 # TCP Official Narrator
 
 **Status:** FOUNDER-DECIDED (2026-12-03), from the Stage B blind audition.
-**Interpretation recorded:** the founder's scores use A/B/C = audition files X/Y/Z, as confirmed in the session. If that mapping is wrong, this file must be corrected before PAGE 001 narration.
+**Mapping confirmed by the founder:** A/B/C = audition files X/Y/Z (confirmed 2026-12-03).
 
 ## Result
 | Founder label | File | Voice | Naturalness | Brand personality | Clarity | Storytelling | Listening comfort | Distinctiveness | Founder final |
