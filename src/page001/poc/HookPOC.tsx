@@ -1,43 +1,53 @@
 import React from 'react';
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { EngraveDefs, SkinSection } from '../SkinSection';
+import { EngraveDefs } from '../SkinSection';
+import { MicroWorld } from './MicroWorld';
 import { BLUE, Hand, INK, NEUTRAL, PAPER, Pose, Protagonist, YELLOW } from './Protagonist';
 
 const SERIF = 'DM Serif Display, serif', MONO = 'IBM Plex Mono, monospace';
 const ease = Easing.bezier(0.45, 0, 0.2, 1);
+const backOut = Easing.bezier(0.34, 1.56, 0.64, 1);
 
-// keyframe helper: [[time, value], ...] eased between keys
+// keyframe helper: [[time, value], ...]
 const kf = (t: number, keys: [number, number][], e = ease) =>
   interpolate(t, keys.map((k) => k[0]), keys.map((k) => k[1]), { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: e });
 
-// ---- acting timeline (seconds) ----
-// 0.0 idle in the mirror · 0.9 notices the spot · 1.1 surprise · 1.9 mischief · 2.3 hand rises
-// 3.2 hesitates, glances at us · 3.6 title · 4.4 camera dives into the pimple · 5.2 enters the hidden world
+export const POC_SECONDS = 10;
+const DIVE = 3.4, WORLD = 4.25;
+
+// ---- acting (seconds) ----
+// 0.25 hook title starts · 0.35 eyes dart to the spot · 0.5 surprise · 1.3 mischief + lean in
+// 1.7 hand: anticipation dip, arc up, overshoot, settle · 2.6 hesitation + glance at viewer
+// 3.1 decision · 3.4 camera dives into the pimple · 4.25 inside the follicle
+const headTiltAt = (t: number) =>
+  kf(t, [[0.3, 0], [0.55, -6], [1.2, -4], [1.5, 5], [2.55, 5], [2.75, -2], [3.1, -2], [3.3, 3]], backOut) + Math.sin(t * 2.1) * 0.8;
+const headYAt = (t: number) => kf(t, [[0.45, 0], [0.55, -20], [0.85, 0], [1.3, 0], [1.6, 14]], backOut) + Math.sin(t * 2.6) * 3;
+
 const pose = (t: number): Pose => ({
   ...NEUTRAL,
-  gazeX: kf(t, [[0, -0.1], [0.85, -0.1], [1.0, 0.75], [3.15, 0.75], [3.35, 0], [3.9, 0], [4.15, 0.7]]),
-  gazeY: kf(t, [[0, 0], [0.85, 0], [1.0, 0.55], [3.15, 0.55], [3.35, -0.05], [3.9, -0.05], [4.15, 0.5]]),
-  blink: Math.max(kf(t, [[0.42, 0], [0.5, 1], [0.6, 0]]), kf(t, [[2.95, 0], [3.02, 1], [3.1, 0]])),
-  squint: kf(t, [[1.7, 0], [2.0, 0.45], [3.15, 0.45], [3.35, 0]]),
-  browL: kf(t, [[0.95, 0], [1.1, 1], [1.7, 0.9], [2.0, -0.2], [3.15, -0.2], [3.35, 0.8], [3.9, 0.8], [4.2, 0.2]]),
-  browR: kf(t, [[0.95, 0], [1.1, 1], [1.7, 0.9], [2.0, 0.6], [3.15, 0.6], [3.35, 0.8], [3.9, 0.8], [4.2, 0.2]]),
-  browTilt: kf(t, [[1.7, 0], [2.0, 1], [3.15, 1], [3.35, 0]]),
-  mouthW: kf(t, [[0.95, 46], [1.1, 26], [1.7, 26], [2.0, 58], [3.15, 58], [3.35, 34]]),
-  mouthSmile: kf(t, [[0.95, 8], [1.1, 0], [1.7, 0], [2.0, 30], [3.15, 30], [3.35, -6]]),
-  mouthOpen: kf(t, [[0.95, 0], [1.1, 34], [1.6, 30], [1.9, 0], [3.3, 0], [3.45, 10]]),
-  headTilt: kf(t, [[0.9, 0], [1.15, -5], [1.9, -3], [2.2, 4], [3.2, 4], [3.4, 0]]) + Math.sin(t * 2.1) * 0.8,
-  headX: 0,
-  headY: kf(t, [[1.0, 0], [1.1, -16], [1.35, 0]]) + Math.sin(t * 2.6) * 3,   // little jump of surprise + breathing
-  pimpleGlow: kf(t, [[0.95, 0], [1.15, 1], [2.0, 0.5], [3.0, 0.8]]),
+  gazeX: kf(t, [[0, -0.2], [0.3, -0.2], [0.42, 0.8], [2.55, 0.8], [2.7, 0], [3.05, 0], [3.2, 0.8]]),
+  gazeY: kf(t, [[0, 0], [0.3, 0], [0.42, 0.6], [2.55, 0.6], [2.7, -0.1], [3.05, -0.1], [3.2, 0.6]]),
+  blink: Math.max(kf(t, [[0.1, 0], [0.17, 1], [0.25, 0]]), kf(t, [[2.62, 0], [2.68, 1], [2.75, 0]])),
+  squint: kf(t, [[1.15, 0], [1.4, 0.5], [2.55, 0.5], [2.7, 0], [3.05, 0], [3.25, 0.4]]),
+  browL: kf(t, [[0.4, 0], [0.52, 1], [1.15, 0.8], [1.4, -0.3], [2.55, -0.3], [2.7, 0.9], [3.05, 0.9], [3.25, -0.4]], backOut),
+  browR: kf(t, [[0.4, 0], [0.52, 1], [1.15, 0.8], [1.4, 0.6], [2.55, 0.6], [2.7, 0.9], [3.05, 0.9], [3.25, -0.4]], backOut),
+  browTilt: kf(t, [[1.15, 0], [1.4, 1], [2.55, 1], [2.7, 0], [3.05, 0], [3.25, 0.7]]),
+  mouthW: kf(t, [[0.4, 46], [0.52, 26], [1.1, 26], [1.4, 58], [2.55, 58], [2.7, 30], [3.05, 30], [3.25, 50]]),
+  mouthSmile: kf(t, [[0.4, 8], [0.52, 0], [1.1, 0], [1.4, 30], [2.55, 30], [2.7, -8], [3.05, -8], [3.25, 22]]),
+  mouthOpen: kf(t, [[0.4, 0], [0.52, 36], [1.0, 30], [1.25, 0], [2.65, 0], [2.75, 12], [3.0, 8], [3.15, 0]]),
+  headTilt: headTiltAt(t),
+  headY: headYAt(t),
+  shoulder: kf(t, [[0.45, 0], [0.55, 16], [0.95, 0], [1.75, 0], [2.3, 8], [3.3, 8]], backOut),
+  hairLag: (headTiltAt(t - 0.12) - headTiltAt(t)) * 1.6 + (headYAt(t - 0.1) - headYAt(t)) * 0.25,
+  pimpleGlow: kf(t, [[0.4, 0], [0.55, 1], [1.4, 0.5], [2.5, 0.8], [3.3, 1]]),
 });
 
 const Sparks: React.FC<{ t: number }> = ({ t }) => {
-  const s = kf(t, [[1.05, 0], [1.25, 1], [1.9, 1], [2.1, 0]], Easing.out(Easing.back(2)));
+  const s = kf(t, [[0.48, 0], [0.62, 1], [1.2, 1], [1.4, 0]], Easing.out(Easing.back(2)));
   return (
     <g transform="translate(118 78)" opacity={s}>
       {[-70, -30, 10, 50].map((a, i) => {
-        const r1 = 34 + s * 6, r2 = 58 + s * 22;
-        const rad = (a * Math.PI) / 180;
+        const r1 = 30 + s * 6, r2 = 52 + s * 24, rad = (a * Math.PI) / 180;
         return <line key={i} x1={Math.cos(rad) * r1} y1={Math.sin(rad) * r1} x2={Math.cos(rad) * r2} y2={Math.sin(rad) * r2} stroke={YELLOW} strokeWidth={10} strokeLinecap="round" />;
       })}
     </g>
@@ -46,12 +56,41 @@ const Sparks: React.FC<{ t: number }> = ({ t }) => {
 
 const Bathroom: React.FC = () => (
   <g>
-    <rect width={1080} height={1920} fill="#DCE6EA" />
-    {Array.from({ length: 12 }).map((_, r) => Array.from({ length: 7 }).map((__, c) => (
-      <rect key={`${r}-${c}`} x={c * 160 - 20} y={r * 160} width={156} height={156} fill="#E8EFF1" stroke="#B9C8CE" strokeWidth={3} />
+    <defs>
+      <linearGradient id="windowLight" x1="0" y1="0" x2="1" y2="0.3">
+        <stop offset="0" stopColor="#FFF6DE" stopOpacity="0.85" /><stop offset="0.55" stopColor="#FFF6DE" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <rect x={-400} y={-400} width={1880} height={2720} fill="#CFDCE1" />
+    {Array.from({ length: 17 }).map((_, r) => Array.from({ length: 12 }).map((__, c) => (
+      <g key={`${r}-${c}`}>
+        <rect x={c * 160 - 420} y={r * 160 - 400} width={154} height={154} rx={6} fill="#E2EBEE" stroke="#A9BBC2" strokeWidth={3} />
+        <path d={`M${c * 160 - 412} ${r * 160 - 392} l40 0`} stroke="#fff" strokeWidth={5} opacity={0.6} strokeLinecap="round" />
+      </g>
     )))}
+    <rect x={-400} y={-400} width={1880} height={2720} fill="url(#halftoneFine)" opacity={0.35} />
+    <rect x={-400} y={-400} width={1880} height={2720} fill="url(#windowLight)" />
   </g>
 );
+
+const Title: React.FC<{ t: number }> = ({ t }) => {
+  const words = [['What', 0.25], ['happens', 0.38], ['when', 0.5], ['you', 0.62], ['POP', 0.78], ['a', 0.98], ['pimple?', 1.06]] as const;
+  const out = kf(t, [[3.2, 1], [3.45, 0]]);
+  return (
+    <div style={{ position: 'absolute', top: 290, left: 100, right: 100, textAlign: 'center', opacity: out }}>
+      {words.map(([w, at], i) => {
+        const s = kf(t, [[at, 0], [at + 0.16, 1]], backOut);
+        const pop = w === 'POP';
+        return (
+          <span key={i} style={{ display: 'inline-block', margin: '0 10px', fontFamily: SERIF, fontSize: pop ? 118 : 88, lineHeight: 1.25,
+            color: INK, background: pop ? YELLOW : 'transparent', padding: pop ? '0 14px' : 0,
+            transform: `translateY(${(1 - s) * 40}px) scale(${pop ? 0.6 + 0.4 * s : 1}) rotate(${pop ? -4 * s : 0}deg)`, opacity: Math.min(1, s * 1.5),
+            textShadow: pop ? 'none' : `0 0 18px ${PAPER}, 0 0 6px ${PAPER}` }}>{w}</span>
+        );
+      })}
+    </div>
+  );
+};
 
 export const HookPOC: React.FC = () => {
   const f = useCurrentFrame();
@@ -59,73 +98,78 @@ export const HookPOC: React.FC = () => {
   const t = f / fps;
   const p = pose(t);
 
-  // camera: establishing push-in, snap zoom on the surprise, then dive into the pimple
-  const camS = kf(t, [[0, 1.0], [0.9, 1.06], [1.0, 1.02], [1.25, 1.18], [2.3, 1.18], [3.2, 1.3], [4.3, 1.34], [5.3, 16]],
+  // camera: push-in, snap zoom on the surprise, lean-in, dive into the pimple
+  const camS = kf(t, [[0, 1.02], [0.45, 1.06], [0.5, 1.03], [0.75, 1.2], [1.3, 1.22], [2.4, 1.32], [DIVE, 1.36], [DIVE + 0.85, 16]],
     Easing.bezier(0.5, 0, 0.35, 1));
-  const focusX = kf(t, [[0, 545], [1.25, 575], [4.3, 620], [5.0, 678]]);
-  const focusY = kf(t, [[0, 900], [1.25, 860], [4.3, 880], [5.0, 900]]);
-  const shake = t > 3.2 && t < 3.6 ? Math.sin(t * 90) * 3 : 0;
+  const focusX = kf(t, [[0, 545], [0.75, 575], [2.4, 620], [DIVE + 0.6, 678]]);
+  const focusY = kf(t, [[0, 900], [0.75, 860], [2.4, 880], [DIVE + 0.6, 900]]);
+  const shake = t > 2.6 && t < 2.95 ? Math.sin(t * 90) * 3 : 0;
+  const bgS = 1 + (camS - 1) * 0.75;                     // background parallax
 
-  // hand: anticipation dip, rise with overshoot, hesitation tremble
-  const handY = kf(t, [[2.2, 1700], [2.35, 1760], [2.9, 1000], [3.05, 1030], [4.3, 1020]], Easing.bezier(0.3, 0, 0.2, 1.25));
-  const handX = kf(t, [[2.2, 900], [2.9, 860], [4.3, 848]]) + (t > 3.2 && t < 3.6 ? Math.sin(t * 70) * 4 : 0);
-  const handOpen = kf(t, [[2.4, 0.3], [2.8, 1], [3.9, 1], [4.3, 0.6]]);
+  // hand: anticipation dip, arc up with overshoot, settle, close
+  const u = kf(t, [[1.7, 0], [1.85, -0.06], [2.35, 1.05], [2.55, 1]], Easing.bezier(0.3, 0, 0.25, 1));
+  const hx = (1 - u) * (1 - u) * 1000 + 2 * (1 - u) * u * 1060 + u * u * 846;
+  const hy = (1 - u) * (1 - u) * 1820 + 2 * (1 - u) * u * 1180 + u * u * 1020;
+  const tremble = t > 2.6 && t < 2.95 ? Math.sin(t * 70) * 4 : 0;
+  const wrist = kf(t, [[1.8, -34], [2.4, -4], [2.6, -9], [3.3, -6]], backOut);
+  const handOpen = kf(t, [[1.9, 0.2], [2.3, 1], [3.1, 1], [3.35, 0.35]]);
 
-  const micro = kf(t, [[5.0, 0], [5.45, 1]]);            // circle wipe into the hidden world
-  const microCam = kf(t, [[5.0, 1.6], [8.0, 1.0]], Easing.out(Easing.cubic));
-  const microY = kf(t, [[5.0, 120], [8.0, -60]], Easing.out(Easing.cubic));
-  const title = kf(t, [[3.6, 0], [3.95, 1], [4.6, 1], [4.9, 0]]);
+  const wipe = kf(t, [[DIVE + 0.5, 0], [WORLD, 1]], Easing.in(Easing.cubic));
+  const tw = Math.max(0, t - WORLD + 0.35);
 
   return (
     <AbsoluteFill style={{ background: PAPER }}>
       <svg width={1080} height={1920} style={{ position: 'absolute' }}>
         <EngraveDefs />
-        <g transform={`translate(${540 + shake} 960) scale(${camS}) translate(${-focusX} ${-focusY})`}>
-          <Bathroom />
-          {/* mirror */}
+        {wipe < 1 && <g transform={`translate(${540 + shake} 960) scale(${bgS}) translate(${-focusX} ${-focusY})`}><Bathroom /></g>}
+        {wipe < 1 && <g transform={`translate(${540 + shake} 960) scale(${camS}) translate(${-focusX} ${-focusY})`}>
+          {/* mirror with cast shadow on the tiles */}
+          <ellipse cx={570} cy={930} rx={430} ry={620} fill={INK} opacity={0.18} filter="url(#softer)" />
           <ellipse cx={540} cy={900} rx={430} ry={620} fill="#F3EFE4" stroke={INK} strokeWidth={14} />
           <ellipse cx={540} cy={900} rx={404} ry={594} fill="none" stroke="#C9A24A" strokeWidth={10} />
+          <ellipse cx={540} cy={900} rx={404} ry={594} fill="none" stroke="#FFE7A0" strokeWidth={3} strokeDasharray="300 2500" strokeDashoffset={-200} />
           <clipPath id="mirror"><ellipse cx={540} cy={900} rx={398} ry={588} /></clipPath>
           <g clipPath="url(#mirror)">
-            <rect x={100} y={300} width={880} height={1200} fill="#F6F1E4" />
+            <rect x={100} y={300} width={880} height={1200} fill="#EDE6D5" />
+            <rect x={100} y={300} width={880} height={1200} fill="url(#halftoneFine)" opacity={0.4} />
             <circle cx={560} cy={760} r={330} fill={BLUE} />
             <circle cx={560} cy={760} r={330} fill="url(#hatchX)" />
+            <circle cx={500} cy={700} r={260} fill="#5B6BFF" opacity={0.35} filter="url(#softer)" />
             <g transform="translate(560 820)">
               <Protagonist p={p} />
               <Sparks t={t} />
             </g>
-            <Hand x={handX} y={handY} rot={-8} open={handOpen} />
-            {/* mirror sheen */}
-            <path d="M180 520 L300 400 M200 640 L380 460" stroke="#fff" strokeWidth={18} opacity={0.35} strokeLinecap="round" />
+            <Hand x={hx + tremble} y={hy} rot={wrist} open={handOpen} />
+            {/* glass sheen + soft vignette inside the mirror */}
+            <path d="M180 520 L300 400 M200 640 L380 460" stroke="#fff" strokeWidth={18} opacity={0.3} strokeLinecap="round" />
+            <ellipse cx={540} cy={900} rx={400} ry={590} fill="url(#vignette)" />
           </g>
-          <rect x={0} y={1540} width={1080} height={380} fill="#C8D3D8" stroke={INK} strokeWidth={6} />
-        </g>
-        {/* hidden world, revealed through a circle wipe from the pimple */}
-        {micro > 0 && (
-          <g style={{ clipPath: `circle(${micro * 1200}px at 540px 960px)` }}>
-            <rect width={1080} height={1920} fill={PAPER} />
-            <g transform={`translate(540 ${960 + microY}) scale(${microCam}) translate(-540 -960)`}>
-              <SkinSection y0={760} t={t} />
-            </g>
+          <rect x={-200} y={1540} width={1480} height={500} fill="#BFCBD0" stroke={INK} strokeWidth={6} />
+          <rect x={-200} y={1540} width={1480} height={60} fill={INK} opacity={0.15} />
+        </g>}
+        {/* inside the follicle, revealed through a circle wipe from the pimple */}
+        {wipe > 0 && (
+          <g>
+            <clipPath id="wipeClip"><circle cx={540} cy={960} r={wipe * 1150} /></clipPath>
+            <g clipPath={wipe < 1 ? 'url(#wipeClip)' : undefined}><MicroWorld t={tw} /></g>
           </g>
         )}
+        {/* paper grain over everything */}
+        <rect width={1080} height={1920} fill="#7a6a50" filter="url(#grain)" style={{ mixBlendMode: 'multiply' }} />
+        <rect width={1080} height={1920} fill="url(#vignette)" opacity={0.5} />
       </svg>
-      {/* hook title, readable with the sound off */}
-      <div style={{ position: 'absolute', top: 300, left: 110, right: 110, textAlign: 'center', opacity: title,
-        transform: `translateY(${(1 - title) * 30}px)` }}>
-        <span style={{ fontFamily: SERIF, fontSize: 86, lineHeight: 1.3, color: INK, background: YELLOW, padding: '6px 22px',
-          boxDecorationBreak: 'clone', WebkitBoxDecorationBreak: 'clone' }}>What happens when you pop a pimple?</span>
+      <Title t={t} />
+      <div style={{ position: 'absolute', top: 290, left: 150, fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: INK, opacity: wipe,
+        background: PAPER, padding: '4px 12px' }}>
+        FIG. 01 — INSIDE A PORE
       </div>
-      <div style={{ position: 'absolute', top: 290, left: 150, fontFamily: MONO, fontSize: 28, letterSpacing: 3, color: INK, opacity: micro }}>
-        FIG. 01 — THE HIDDEN WORLD
-      </div>
-      <div style={{ position: 'absolute', top: 262, right: 130, textAlign: 'center', opacity: 1 - title }}>
-        <div style={{ fontFamily: SERIF, fontSize: 54, color: INK, lineHeight: 1 }}>tcp.</div>
-        <div style={{ height: 5, width: 96, marginTop: 4, background: BLUE, borderRadius: 3 }} />
+      <div style={{ position: 'absolute', top: 262, right: 130, textAlign: 'center', opacity: kf(t, [[3.3, 0], [3.6, 1]]) }}>
+        <div style={{ fontFamily: SERIF, fontSize: 54, color: wipe > 0.5 ? PAPER : INK, lineHeight: 1 }}>tcp.</div>
+        <div style={{ height: 5, width: 96, marginTop: 4, background: wipe > 0.5 ? YELLOW : BLUE, borderRadius: 3 }} />
       </div>
       <div style={{ position: 'absolute', bottom: 470, width: '100%', textAlign: 'center', fontFamily: MONO, fontSize: 22,
-        letterSpacing: 3, color: INK, opacity: 0.55 }}>MOTION TEST · NO NARRATION · NOT FOR PUBLISHING</div>
-      <Sequence from={Math.round(3.6 * fps)}><Audio src={staticFile('page001/logo_short.wav')} volume={0.7} /></Sequence>
+        letterSpacing: 3, color: wipe > 0.5 ? PAPER : INK, opacity: 0.6 }}>MOTION TEST V2 · NOT FOR PUBLISHING</div>
+      <Sequence from={Math.round(0.78 * fps)}><Audio src={staticFile('page001/logo_short.wav')} volume={0.6} /></Sequence>
     </AbsoluteFill>
   );
 };

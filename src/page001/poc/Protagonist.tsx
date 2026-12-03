@@ -14,6 +14,8 @@ export type Pose = {
   headTilt: number;               // degrees
   headX: number; headY: number;   // px
   pimpleGlow: number;             // 0..1
+  shoulder?: number;              // shoulder raise px
+  hairLag?: number;               // secondary hair swing, degrees
 };
 
 export const NEUTRAL: Pose = { gazeX: 0, gazeY: 0, blink: 0, squint: 0, browL: 0, browR: 0, browTilt: 0,
@@ -60,10 +62,15 @@ export const Protagonist: React.FC<{ p: Pose }> = ({ p }) => {
       <path d="M-78 200 L-84 340 L84 340 L78 200 Z" fill={SKIN} stroke={INK} strokeWidth={5} />
       <path d="M-78 230 L78 260 L84 330 L-84 330 Z" fill={SKIN_SH} opacity={0.7} />
       <path d="M-78 230 L78 260 L84 330 L-84 330 Z" fill="url(#hatch)" />
+      <g transform={`translate(0 ${-(p.shoulder ?? 0)})`}>
       <path d="M-340 560 C-330 400 -200 335 -84 322 L84 322 C200 335 330 400 340 560 Z" fill={BLUE} stroke={INK} strokeWidth={5} />
+      <path d="M120 330 C240 360 330 420 340 560 L120 560 Z" fill={INK} opacity={0.18} />
+      <path d="M-340 560 C-330 400 -200 335 -84 322 L84 322 C200 335 330 400 340 560 Z" fill="url(#halftone)" opacity={0.5} />
+      </g>
       <path d="M-200 560 C-190 470 -170 420 -150 390 M210 560 C200 470 180 420 160 390" fill="none" stroke={INK} strokeWidth={3} opacity={0.4} />
       <path d="M-84 322 Q0 392 84 322" fill="none" stroke={YELLOW} strokeWidth={14} />
       <g transform={`rotate(${p.headTilt} 0 220)`}>
+        <path d={HEAD} transform="translate(26 18)" fill={INK} opacity={0.22} />
         <ellipse cx={-186} cy={-6} rx={28} ry={46} fill={SKIN} stroke={INK} strokeWidth={5} />
         <ellipse cx={186} cy={-6} rx={28} ry={46} fill={SKIN} stroke={INK} strokeWidth={5} />
         <clipPath id="headclip"><path d={HEAD} /></clipPath>
@@ -72,18 +79,24 @@ export const Protagonist: React.FC<{ p: Pose }> = ({ p }) => {
           <path d="M100 -280 C230 -100 210 150 20 290 L260 290 L260 -280 Z" fill={SKIN_SH} opacity={0.55} />
           <path d="M100 -280 C230 -100 210 150 20 290 L260 290 L260 -280 Z" fill="url(#hatch)" />
           <path d="M-120 200 Q0 250 120 200" fill="none" stroke={SKIN_SH} strokeWidth={30} opacity={0.35} />
+          <path d="M100 -280 C230 -100 210 150 20 290 L260 290 L260 -280 Z" fill="url(#halftoneFine)" />
+          <path d="M-190 -80 C-196 40 -150 160 -60 240" fill="none" stroke="#FFE9D6" strokeWidth={14} opacity={0.55} strokeLinecap="round" />
+          <ellipse cx={-70} cy={-150} rx={70} ry={26} fill="#FFF3E6" opacity={0.25} />
         </g>
         <path d={HEAD} fill="none" stroke={INK} strokeWidth={6} />
         {/* pimple */}
         <circle cx={118} cy={78} r={24 + p.pimpleGlow * 24} fill="#E2614F" opacity={0.2 * p.pimpleGlow} />
         <circle cx={118} cy={78} r={9} fill="#D9503F" stroke={INK} strokeWidth={2.5} />
         <circle cx={115} cy={75} r={3} fill="#FFE7DA" />
+        <g transform={`rotate(${p.hairLag ?? 0} 0 -120)`}>
         {/* hair: swept wavy fringe */}
         <path d="M-205 -30 C-240 -230 -110 -330 30 -320 C190 -316 262 -200 214 -40 C206 -120 180 -160 140 -178
                  C150 -130 120 -110 90 -120 C110 -160 60 -200 10 -196 C30 -150 -10 -120 -50 -132 C-30 -170 -80 -190 -110 -170
                  C-100 -130 -140 -110 -170 -120 C-175 -90 -190 -60 -205 -30 Z" fill={HAIR} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
         <path d="M-150 -250 C-100 -290 -40 -290 0 -262 M30 -290 C90 -300 150 -270 180 -220 M-60 -230 C-20 -250 30 -245 60 -220"
           fill="none" stroke="#56496A" strokeWidth={6} strokeLinecap="round" />
+        <path d="M-190 -120 C-150 -200 -60 -260 40 -250 M-120 -170 C-80 -220 -20 -230 30 -220" fill="none" stroke={INK} strokeWidth={2.5} opacity={0.5} />
+        </g>
         <Brow x={-82} lift={p.browL} tilt={-p.browTilt} side={-1} />
         <Brow x={82} lift={p.browR} tilt={p.browTilt} side={1} />
         <Eye x={-82} p={p} side={-1} />

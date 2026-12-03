@@ -43,6 +43,18 @@ export const EngraveDefs: React.FC = () => (
       <feComponentTransfer><feFuncA type="table" tableValues="0 0.10" /></feComponentTransfer>
       <feComposite in2="SourceGraphic" operator="in" />
     </filter>
+    <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="5" cy="5" r="2.1" fill={INK} opacity="0.32" />
+    </pattern>
+    <pattern id="halftoneFine" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="3.5" cy="3.5" r="1.3" fill={INK} opacity="0.25" />
+    </pattern>
+    <radialGradient id="vignette" cx="50%" cy="45%" r="75%">
+      <stop offset="60%" stopColor={INK} stopOpacity="0" />
+      <stop offset="100%" stopColor={INK} stopOpacity="0.38" />
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" /></filter>
+    <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
     <marker id="arrowBlue" markerWidth="5" markerHeight="5" refX="2.5" refY="2.5" orient="auto">
       <path d="M0 0L5 2.5L0 5z" fill={BLUE} />
     </marker>
