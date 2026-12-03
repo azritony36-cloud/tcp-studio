@@ -15,7 +15,7 @@ Current baseline docs: `governance/TCP_Claude_Alignment_Response_V1.1.md` (decis
 - Format: 9:16, 1080×1920, H.264, 30 fps, 60–90 s, 3 posts/week, English narration + subtitles, one consistent licensed AI narrator voice.
 - Content mix: Inside Your Body 40% · Everyday Why 30% · What If? 20% (label as speculative) · Untold Pages 10%.
 - Brand rules: `brand/brand-bible.md` (summary of `brand/TCP_Brand_Guidelines_V1.pdf`). Logo PNGs in `brand/logos/` are concept references, not approved masters.
-- Voice + sonic identity: `audio/TCP_Voice_and_Sonic_Audition_Pack_V1.md` (shortlists, 3.6 cr Stage B quote, 3 code-synthesised sonic logo drafts in `audio/sonic-logo/`). Pending founder choice.
+- **Narrator: Sterling** (Higgsfield preset `dc382508-c8bd-443c-8cb2-46e57b8d2e6f`, ElevenLabs v4 Turbo, defaults). Spec and rules: `governance/narrator.md`. Sonic logo: 3 drafts in `audio/sonic-logo/`, choice pending. Audition pack: `audio/TCP_Voice_and_Sonic_Audition_Pack_V1.md`.
 - Pending from the brand guide: clean SVG masters, avatar/banner/handle clearance, trademark check, three pilot stories.
 - AI disclosure is used on every upload where the platform asks for it.
 
