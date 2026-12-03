@@ -2,6 +2,12 @@
 
 Production workspace for The Curious Page (TCP.), an English edutainment short-form brand: "Every Question Has a Story." Owner's studio; the team briefs in Bahasa Melayu or English, audience-facing copy is English.
 
+## Governance (LOCKED)
+- **Founder-Led Triangle Operating Model** (`governance/TCP_Governance_Founder_Led_Triangle.md`): Founder = sole owner and final decision-maker; ChatGPT = creative and strategic collaborator; Claude = technical and production collaborator; the two AIs are equal, with no hierarchy.
+- The founder owns 100% of everything (brand, IP, assets, files, code, accounts, revenue, data). Any repo, storage or account Claude sets up must be under the founder's ownership.
+- Founder approval is required for material spend, publishing and irreversible actions. No direct AI-to-AI contact: use the handover template.
+- Say "task lead", never "owner", for an AI's responsibility.
+
 ## Project memory (decisions so far)
 - **Production approach: 100% AI visuals + animated graphics.** No live-action shoots and no stock footage as a default. Every frame is either AI-generated (Higgsfield for cinematic/photoreal shots) or code-drawn motion graphics (Remotion, Manim, Three.js, GSAP, Blender, anatomy/hairline figures).
 - Format: 9:16, 1080×1920, H.264, 30 fps, 60–90 s, 3 posts/week, English narration + subtitles, one consistent licensed AI narrator voice.
