@@ -24,13 +24,21 @@ export const HybridGLB: React.FC = () => {
   const gltf = useGLB('protagonist_v01.glb');
   if (gltf) {
     const scene: THREE.Object3D = gltf.scene;
-    const head = scene.getObjectByName('head'); const neck = scene.getObjectByName('neck');
-    const armL = scene.getObjectByName('upper_armL') ?? scene.getObjectByName('upper_arm.L');
-    if (head) head.rotation.set(0, 0, 0);
+    // Bones must be posed RELATIVE to their glTF rest orientation (absolute rotations discard the rest pose).
+    const pose = (name: string, x: number, y: number, z: number) => {
+      const b = scene.getObjectByName(name) ?? scene.getObjectByName(name.replace('.', ''));
+      if (!b) return;
+      if (!b.userData.rest) b.userData.rest = b.quaternion.clone();
+      b.quaternion.copy(b.userData.rest).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'XYZ')));
+    };
     const turn = interpolate(frame, [0, 40, 80, 119], [0, 0.45, -0.35, 0], { easing: Easing.inOut(Easing.cubic) });
-    if (head) { head.rotation.y = turn; head.rotation.x = 0.08 * Math.sin(frame / 12); }
-    if (neck) neck.rotation.y = turn * 0.3;
-    if (armL) armL.rotation.z = interpolate(frame, [60, 90, 119], [0, -0.9, -0.9], { extrapolateLeft: 'clamp', easing: Easing.inOut(Easing.cubic) });
+    pose('head', 0.08 * Math.sin(frame / 12), turn, 0);
+    pose('neck', 0, turn * 0.3, 0);
+    const lower = interpolate(frame, [0, 30], [0, -0.62], { extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
+    const wave = interpolate(frame, [60, 85], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) });
+    pose('upper_arm.R', 0.1, 0, -lower);                           // right arm relaxed down (mirrored axis)
+    pose('upper_arm.L', 0.1 + 0.5 * wave, 0, lower + 1.5 * wave);   // left arm lowers, then rises to a wave
+    pose('forearm.L', 1.2 * wave + 0.25 * wave * Math.sin(frame / 3), 0, 0);
     scene.traverse((o: any) => {
       if (o.morphTargetDictionary) {
         let a = MOUTH_SEQ[0], b = MOUTH_SEQ[MOUTH_SEQ.length - 1];
@@ -48,15 +56,15 @@ export const HybridGLB: React.FC = () => {
       <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ width: 760, height: 760, borderRadius: '50%', background: '#2639ED', marginTop: -380 }} />
       </AbsoluteFill>
-      <ThreeCanvas linear width={width} height={height} gl={{ alpha: true }}
-        camera={{ fov: 22, position: [Math.sin(camA) * 3.2, 1.45, Math.cos(camA) * 3.2] }}
-        onCreated={({ camera }) => camera.lookAt(0, 1.3, 0)}>
-        <ambientLight intensity={0.9} />
+      <ThreeCanvas width={width} height={height} gl={{ alpha: true }}
+        camera={{ fov: 26, position: [Math.sin(camA) * 4.4, 1.35, Math.cos(camA) * 4.4] }}
+        onCreated={({ camera }) => camera.lookAt(0, 1.05, 0)}>
+        <ambientLight intensity={1.6} />
         <directionalLight position={[-2, 3, -3]} intensity={2.2} />
         <directionalLight position={[2, 1, 2]} intensity={1.2} color="#2639ED" />
         {gltf && <primitive object={gltf.scene} />}
       </ThreeCanvas>
-      <div style={{ position: 'absolute', bottom: 120, width: '100%', textAlign: 'center', fontFamily: 'monospace', fontSize: 26, letterSpacing: 4, color: '#171717' }}>
+      <div style={{ position: 'absolute', bottom: 40, width: '100%', textAlign: 'center', fontFamily: 'monospace', fontSize: 18, letterSpacing: 4, color: '#171717' }}>
         R&amp;D · HYBRID GLB TEST · NOT FOR PUBLICATION
       </div>
     </AbsoluteFill>
