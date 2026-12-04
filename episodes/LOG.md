@@ -19,7 +19,7 @@
 ## Schedule
 | Page | Publish (MYT) | Pillar (proposed) | Title | Script approved by | Draft to founder by | Status |
 |---|---|---|---|---|---|---|
-| 001 | Sat 5 Dec, 10 PM | Inside Your Body | What Happens When You Pop a Pimple? | ✅ 3 Dec | ✅ 3 Dec (Final v1) | **Scheduled** (manual upload by the founder, 4 Dec; verified in YouTube Studio; custom thumbnail applied). Video [IYOY9Pziz9E](https://youtube.com/shorts/IYOY9Pziz9E). Playlist "Inside Your Body": creation in progress (founder). Locked against re-upload |
+| 001 | Sat 5 Dec, 10 PM | Inside Your Body | What Happens When You Pop a Pimple? | ✅ 3 Dec | ✅ 3 Dec (Final v1) | **Scheduled** (manual upload by the founder, 4 Dec; verified in YouTube Studio; custom thumbnail applied). Video [IYOY9Pziz9E](https://youtube.com/shorts/IYOY9Pziz9E). Playlist "Inside Your Body": created (founder, 4 Dec). Locked against re-upload |
 | 002 | Tue 8 Dec, 9 PM | Everyday Why | TBD | 4 Dec | 5 Dec | Waiting for script |
 | 003 | Thu 10 Dec, 9 PM | Inside Your Body | TBD | 5 Dec | 6 Dec | Waiting for script |
 | 004 | Sat 12 Dec, 10 PM | What If? (label as speculative) | TBD | 6 Dec | 7 Dec | Waiting for script |
