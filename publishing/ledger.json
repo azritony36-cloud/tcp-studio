@@ -2,7 +2,7 @@
   "uploads": [
     {
       "page": "P001",
-      "video_id": "PENDING",
+      "video_id": "IYOY9Pziz9E",
       "sha256": "3cc4fa9851c81c8efa0f36f235431dd66771ecd6298273a92e4c81f9cf849226",
       "publish_at": "2026-12-05T14:00:00Z",
       "method": "manual (YouTube Studio, by the founder)",
@@ -12,7 +12,9 @@
       "custom_thumbnail": true,
       "playlist": "pending creation (Inside Your Body)",
       "recorded_at": "2026-12-04",
-      "source": "TCP Official Publishing Update, 4 Dec 2026"
+      "source": "TCP Official Publishing Update, 4 Dec 2026",
+      "url": "https://youtube.com/shorts/IYOY9Pziz9E",
+      "video_id_recorded_at": "2026-12-04"
     }
   ]
 }
