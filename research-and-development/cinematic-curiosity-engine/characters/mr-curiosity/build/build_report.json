@@ -1,11 +1,12 @@
 {
- "build_secs": 2.9,
+ "build_secs": 1.2,
  "blender": "5.2.5 LTS",
- "objects": 29,
+ "objects": 41,
  "bones": 70,
  "deform_bones": 51,
- "body_verts": 1804,
+ "body_verts": 820,
  "hair_faces": 8004,
+ "hand_cage_verts": 190,
  "head_scale": 1.22,
  "measured_section": {
   "waist_half_x": 0.151,
@@ -27,37 +28,37 @@
   },
   "stripped_cross_side": 20,
   "body": {
-   "verts": 1804,
+   "verts": 820,
    "groups": 51,
    "unweighted": 0,
    "sum_dev": 0,
-   "max_influences": 5,
-   "over4": 7,
+   "max_influences": 4,
+   "over4": 0,
    "non_deform_groups": [],
    "empty_inside": [],
    "empty_major": [],
-   "mirror_pairs_sampled": 115,
-   "mirror_err": 0.0773,
+   "mirror_pairs_sampled": 44,
+   "mirror_err": 0.0146,
    "ok": true
   },
   "garments": {},
   "ok": true
  },
  "weight_report": {
-  "verts": 1804,
+  "verts": 820,
   "groups": 51,
   "unweighted": 0,
   "sum_dev": 0,
-  "max_influences": 5,
-  "over4": 7,
+  "max_influences": 4,
+  "over4": 0,
   "non_deform_groups": [],
   "empty_inside": [],
   "empty_major": [],
-  "mirror_pairs_sampled": 115,
-  "mirror_err": 0.0773,
+  "mirror_pairs_sampled": 44,
+  "mirror_err": 0.0146,
   "ok": true
  },
- "glb_bytes": 693328,
+ "glb_bytes": 708760,
  "ik_pole": {
   "L": [
    89.75,
@@ -76,5 +77,5 @@
    0.0002300538581578709
   ]
  },
- "blend_bytes": 554861
+ "blend_bytes": 537795
 }

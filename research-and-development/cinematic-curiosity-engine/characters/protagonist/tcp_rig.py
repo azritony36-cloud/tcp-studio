@@ -89,10 +89,10 @@ def hand(shape, side, amount=1.0):
     curls = {  # per finger: (base, mid, tip) curl degrees; thumb uses its own axis mix
         "relaxed":   dict(thumb=(10, 10, 8), index=(12, 18, 10), middle=(16, 22, 12), ring=(20, 26, 14), pinky=(24, 30, 16)),
         "fist":      dict(thumb=(30, 35, 30), index=(80, 95, 60), middle=(82, 95, 60), ring=(84, 95, 60), pinky=(86, 95, 60)),
-        "point":     dict(thumb=(30, 30, 25), index=(0, 2, 0), middle=(80, 95, 60), ring=(84, 95, 60), pinky=(86, 95, 60)),
+        "point":     dict(thumb=(38, 30, 25), index=(0, 2, 0), middle=(80, 95, 60), ring=(84, 95, 60), pinky=(86, 95, 60)),
         "open":      dict(thumb=(-8, 0, 0), index=(-4, 0, 0), middle=(-2, 0, 0), ring=(0, 0, 0), pinky=(0, 0, 0)),
         "cup":       dict(thumb=(18, 15, 10), index=(30, 35, 20), middle=(32, 35, 20), ring=(34, 35, 20), pinky=(36, 35, 20)),
-        "thumbs_up": dict(thumb=(-15, -10, 0), index=(80, 95, 60), middle=(82, 95, 60), ring=(84, 95, 60), pinky=(86, 95, 60)),
+        "thumbs_up": dict(thumb=(0, 0, 0), index=(80, 95, 60), middle=(82, 95, 60), ring=(84, 95, 60), pinky=(86, 95, 60)),
     }[shape]
     spread = {"open": dict(index=-6, middle=0, ring=5, pinky=10)}.get(shape, {})
     out = {}
@@ -100,8 +100,9 @@ def hand(shape, side, amount=1.0):
         for k in range(3):
             c = curls[fn][k] * amount
             rx = 0.0; ry = 0.0
-            if fn == "thumb": rx, rz = -c * 0.6, -c * 0.6
+            if fn == "thumb": rx, rz = -c * 0.15, -c          # v0.2 hand: Z curls the thumb across the palm
             else: rz = -c; rx = spread.get(fn, 0) * amount if k == 0 else 0.0
+            if fn == "thumb" and shape == "thumbs_up": ry = (48, 18, 0)[k] * amount   # thumb points up
             out[f"f_{fn}.{k + 1:02d}.{side}"] = mirror(side, rx, ry, rz)
     return out
 

@@ -27,6 +27,19 @@ blender -b --factory-startup --python characters/protagonist/build_protagonist.p
 - **Outputs:** `characters/mr-curiosity/build/mr_curiosity_v01.blend`, `mr_curiosity_v01.glb`, and `outputs/sheets/mr_curiosity_v01_model_sheet.png`.
 - **Cost:** built in 1.3 s. $0, 0 credits.
 
+## Hands v0.2 (founder feedback 4 Dec 2026: "tangan... nampak mcm robot")
+The v0.1 hands were Skin-modifier tubes (uniform thin fingers, no palm, no knuckles), so they read as robotic.
+
+They are rebuilt in `characters/protagonist/tcp_hand.py`, which the protagonist shares:
+- A box-modelled palm: narrow at the wrist, thick mid-palm pads, an arched knuckle line with knuckle bumps.
+- Per-finger anatomy: middle longest, pinky shortest; tapering, flatter pads, slight fan spread, relaxed rest curl increasing toward the pinky.
+- The thumb grows from the base of the palm, angled to the palm side.
+- Nails on every digit.
+- One subdivided cage (190 verts per hand), skinned deterministically to forearm/hand/finger bones (max 3 influences).
+- The thumb curl axis was re-mapped and **verified by an axis test render**: fist and point tuck the thumb in; thumbs-up raises it.
+
+Proof: `outputs/sheets/mr_curiosity_hands_v02.png` (rest, relaxed, open, point, fist, thumbs-up) and `outputs/sheets/mr_curiosity_v01_in_demo_shot.png` (hands acting in the shot).
+
 ## Refinement backlog (founder: "boleh diperkemaskan lagi mengikut kesesuaian content")
 1. **Hair:** a cleaner back and nape taper (v0.1 ends in a slightly bowl-like edge), and more defined parting.
 2. **Collar:** proper folded shirt collar instead of flat flaps, and cleaner neckline in close-ups.

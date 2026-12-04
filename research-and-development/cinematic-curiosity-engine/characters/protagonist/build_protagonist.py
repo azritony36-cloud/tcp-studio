@@ -29,6 +29,7 @@ SKILLS = os.path.abspath(os.path.join(HERE, "../../../../.claude/skills/scenario
 sys.path.append(SKILLS)
 import bx_rig as R  # skill module (verified binding + weight report)
 from tcp_palette import hexrgb, PALETTE as P0
+import tcp_hand
 
 random.seed(CFG["seed"])
 P = dict(P0); C = {"shirt": P0["blue"], "trim": P0["yellow"], "pants": "#2A2A35", "shoe": P0["paper"], "sole": P0["ink"],
@@ -88,6 +89,7 @@ M = {
     "shoe": mat("TCP_Shoe", C["shoe"], 0.4 if VEST else 0.5, coat=0.4 if VEST else 0.0),
     "sole": mat("TCP_Sole", C["sole"], 0.6),
     "brow": mat("TCP_Brow", P["hair"], 0.7),
+    "nail": mat("TCP_Nail", "#F4D6C8", 0.25, coat=0.6),
     "lip_ink": mat("TCP_Mouth_Ink", P["ink"], 0.6),
     "ink": ink_material(),
 }
@@ -211,30 +213,10 @@ for side, sx in (("L", 1), ("R", -1)):
     J["ankle." + side] = Vector((sx * 0.10, 0.02, 0.095)); J["ball." + side] = Vector((sx * 0.10, -0.085, 0.03))
     J["toe." + side] = Vector((sx * 0.10, -0.15, 0.03))
 
-# fingers: spread across world Y (hand plane = arm direction x Y)
-FINGERS = {  # name: (offset across palm (-Y front), segment lengths, radius)
-    "thumb": (None, (0.032, 0.026, 0.022), 0.0115),
-    "index": (-0.026, (0.034, 0.022, 0.018), 0.0098),
-    "middle": (-0.008, (0.037, 0.024, 0.019), 0.0100),
-    "ring": (0.010, (0.034, 0.022, 0.018), 0.0095),
-    "pinky": (0.026, (0.027, 0.018, 0.015), 0.0085),
-}
+# fingers: natural hand model (tcp_hand.py) — the same joint points drive the hand mesh and the finger bones
+FINGERS = tcp_hand.ORDER
 def finger_chain(side, name):
-    sx = 1 if side == "L" else -1
-    d = J["d." + side]; palm = J["palm." + side]; wr = J["wr." + side]
-    across, segs, r = FINGERS[name]
-    down = d.cross(Vector((0, -1, 0))).normalized() * (1 if sx > 0 else -1)  # palm-normal-ish (down/in)
-    if name == "thumb":
-        base = wr + d * 0.03 + Vector((0, -0.028, 0)) + down * 0.012
-        dirv = (d * 0.55 + Vector((0, -0.75, 0)) + down * 0.25).normalized()
-    else:
-        base = palm + Vector((0, across, 0)) - d * 0.01
-        dirv = (d + Vector((0, across * 2.5, 0))).normalized()
-    pts = [base]
-    for i, L in enumerate(segs):
-        dirv = (dirv + down * 0.10).normalized()      # relaxed natural curl
-        pts.append(pts[-1] + dirv * L)
-    return pts, r
+    return tcp_hand.chains(J, side)[name], None
 
 # ---------------------------------------------------------------- body (skin modifier -> one continuous mesh)
 verts, edges, radii = [], [], []
@@ -249,13 +231,7 @@ for side in ("L", "R"):
     iE = node(J["el." + side], (0.039, 0.039)); edges.append((iM, iE))
     iF = node(J["el." + side].lerp(J["wr." + side], 0.45), (0.037, 0.035)); edges.append((iE, iF))
     iW = node(J["wr." + side], (0.027, 0.022)); edges.append((iF, iW))
-    iPa = node(J["palm." + side], (0.036, 0.016)); edges.append((iW, iPa))
-    for fn in FINGERS:
-        pts, r = finger_chain(side, fn)
-        prev = iW if fn == "thumb" else iPa
-        for k, p in enumerate(pts[1:] if fn != "thumb" else pts):
-            rr = r * (1 - 0.12 * k)
-            i = node(p, (rr, rr)); edges.append((prev, i)); prev = i
+    iWs = node(J["wr." + side] + J["d." + side] * 0.018, (0.021, 0.017)); edges.append((iW, iWs))   # stub inside the hand
     iH = node(J["hip." + side], (0.095, 0.095)); edges.append((iP, iH))
     iT = node(J["hip." + side].lerp(J["knee." + side], 0.5), (0.078, 0.078)); edges.append((iH, iT))
     iK = node(J["knee." + side], (0.056, 0.056)); edges.append((iT, iK))
@@ -540,14 +516,23 @@ for side in ("L", "R"):
     c = a.lerp(b, 0.92 if VEST else 0.60)
     dv = (b - a).normalized()
     rr = [((v.co - c) - dv * (v.co - c).dot(dv)).length for v in body.data.vertices if abs((v.co - c).dot(dv)) < 0.012 and ((v.co - c) - dv * (v.co - c).dot(dv)).length < 0.09]
-    o = ring("TCP_Sleeve_Hem." + side, (0, 0, 0), max(rr) + 0.003, 0.0075, M["shirt"])
+    o = ring("TCP_Sleeve_Hem." + side, (0, 0, 0), max(rr) + (0.001 if VEST else 0.003), 0.0050 if VEST else 0.0075, M["shirt"])
     dvec = (b - a).normalized(); o.rotation_mode = "QUATERNION"
     o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(dvec); o.location = c
     hems[side] = o
 
+# natural hands (separate skinned meshes; wrist seam sits inside the forearm stub / cuff)
+HANDS, NAILS = {}, []
+for side in ("L", "R"):
+    h, nl = tcp_hand.build(J, side, M["skin"], M["nail"], mesh_obj, ellipsoid)
+    HANDS[side] = h; NAILS += nl
+    outline(h, 0.0017); subsurf(h, 2, 2)
+    with bpy.context.temp_override(object=h, active_object=h):
+        bpy.ops.object.modifier_move_to_index(modifier="Subdiv", index=0)
+
 # outlines (inverted hull) on the main silhouettes
 for o, t in ((body, 0.0042), (head, 0.0034), (hair, 0.0034), (nose, 0.0016), (collar, 0.002),
-             (hems["waist"], 0.003), (hems["L"], 0.0025), (hems["R"], 0.0025),
+             (hems["waist"], 0.003), (hems["L"], 0.0015 if VEST else 0.0025), (hems["R"], 0.0015 if VEST else 0.0025),
              (lids[("ear", "L")], 0.002), (lids[("ear", "R")], 0.002),
              (lids[("brow", "L")], 0.0012), (lids[("brow", "R")], 0.0012)) + tuple((o, t) for o, _, t in EXTRA if t):
     outline(o, t)
@@ -586,7 +571,8 @@ for side, sx in (("L", 1), ("R", -1)):
         par = "hand." + side
         for k in range(3):
             nm = f"f_{fn}.{k + 1:02d}.{side}"
-            B(nm, pts[k], pts[k + 1], par, connect=(k > 0)); par = nm
+            B(nm, pts[k], pts[k + 1], par, connect=(k > 0),
+              rollz=(tcp_hand.dorsal(J, side) if fn == "thumb" else FWD)); par = nm
     B("thigh." + side, J["hip." + side], J["knee." + side], "hips")
     B("shin." + side, J["knee." + side], J["ankle." + side], "thigh." + side, connect=True)
     B("foot." + side, J["ankle." + side], J["ball." + side], "shin." + side, connect=True, rollz=Vector((0, 0, 1)))
@@ -663,6 +649,16 @@ with bpy.context.temp_override(object=body, active_object=body):
 for o in (head, hair, nose, mouth, lids[("ear", "L")], lids[("ear", "R")]): bone_parent(o, "head")
 bone_parent(collar, "chest"); bone_parent(hems["waist"], "hips")
 for o, bn, _ in EXTRA: bone_parent(o, bn)
+for side, h in HANDS.items():
+    segs = {b.name: (rig.matrix_world @ b.head_local, rig.matrix_world @ b.tail_local) for b in arm_data.bones
+            if b.use_deform and (b.name.endswith("." + side) and b.name.split(".")[0] in ("forearm", "hand") or
+                                 (b.name.startswith("f_") and b.name.endswith("." + side)))}
+    tcp_hand.weight(h, segs)
+    am = h.modifiers.new("Armature", "ARMATURE"); am.object = rig
+    with bpy.context.temp_override(object=h, active_object=h):
+        bpy.ops.object.modifier_move_to_index(modifier="Armature", index=0)
+    mw = h.matrix_world.copy(); h.parent = rig; bpy.context.view_layer.update(); h.matrix_world = mw
+for n, bn in NAILS: bone_parent(n, bn)
 for o in GLASSES: bone_parent(o, "head")
 for side in ("L", "R"):
     bone_parent(eyes[side], "eye." + side)
@@ -687,7 +683,7 @@ stats = {
     "build_secs": round(time.time() - T0, 1), "blender": bpy.app.version_string,
     "objects": len(COL.objects), "bones": len(arm_data.bones),
     "deform_bones": sum(1 for b in arm_data.bones if b.use_deform),
-    "body_verts": len(body.data.vertices), "hair_faces": len(hair.data.polygons), "head_scale": HS, "measured_section": SECTION, "mouth_shape_keys": list(MOUTH_KEYS),
+    "body_verts": len(body.data.vertices), "hair_faces": len(hair.data.polygons), "hand_cage_verts": len(HANDS["L"].data.vertices), "head_scale": HS, "measured_section": SECTION, "mouth_shape_keys": list(MOUTH_KEYS),
     "bind": {k: (rep[k] if not isinstance(rep[k], (list, dict)) or len(str(rep[k])) < 400 else str(rep[k])[:400]) for k in rep},
     "weight_report": {k: (wr[k] if len(str(wr[k])) < 300 else str(wr[k])[:300]) for k in wr},
     "glb_bytes": glb_ok, "ik_pole": POLE, "blend_bytes": os.path.getsize(blend),

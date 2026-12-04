@@ -46,7 +46,7 @@ blender -b --gpu-backend vulkan characters/protagonist/build/protagonist_v01.ble
 - Everything is a pure function of the frame number, so bakes are deterministic and frame-accurate.
 
 ## Known limitations (v0.1, honest list)
-1. **Hands:** fingers are thin and fused at the palm (a Skin-modifier junction). Gestures read at medium shots, not in close-ups.
+1. ~~Hands robotic~~ → **fixed in hands v0.2** (`tcp_hand.py`: real palm, anatomical fingers, thumb from the palm base, nails).
 2. **Hair** is a single sculpted mass: no secondary motion and no strand detail.
 3. **Clothing** is painted zones on the body (no cloth simulation, no wrinkles). Sleeve and hem rings are rigid on their bones.
 4. **Mouth** is a 2D-style drawn shape on the face: there is no jaw and no lip-sync visemes yet (ARKit/viseme names are a planned next step).
