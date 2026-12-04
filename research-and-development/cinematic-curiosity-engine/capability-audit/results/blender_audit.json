@@ -1,0 +1,81 @@
+{
+ "blender": "5.2.5 LTS",
+ "python": "3.13.13",
+ "cycles_gpu_devices": {
+  "ok": true,
+  "secs": 0.0,
+  "info": {
+   "CUDA": [],
+   "OPTIX": [],
+   "HIP": [],
+   "ONEAPI": [],
+   "METAL": "n/a"
+  }
+ },
+ "scene_build": {
+  "ok": true,
+  "secs": 0.05,
+  "info": "ok"
+ },
+ "render_cycles_cpu": {
+  "ok": true,
+  "secs": 1.0,
+  "info": {
+   "file": "audit_cycles.png",
+   "render_secs": 1.0
+  }
+ },
+ "render_eevee": {
+  "ok": true,
+  "secs": 3.89,
+  "info": {
+   "file": "audit_eevee.png",
+   "render_secs": 3.89
+  }
+ },
+ "render_workbench": {
+  "ok": true,
+  "secs": 0.12,
+  "info": {
+   "file": "audit_workbench.png",
+   "render_secs": 0.12
+  }
+ },
+ "geometry_nodes": {
+  "ok": true,
+  "secs": 0.05,
+  "info": 1986
+ },
+ "armature_autoweights_shapekeys_keyframes": {
+  "ok": true,
+  "secs": 0.03,
+  "info": {
+   "vgroups": 2,
+   "shape_keys": 2
+  }
+ },
+ "rigify_addon": {
+  "ok": true,
+  "secs": 0.37,
+  "info": true
+ },
+ "rigidbody_physics": {
+  "ok": true,
+  "secs": 0.01,
+  "info": {
+   "cube_z_after_60f": -1.0
+  }
+ },
+ "particle_system": {
+  "ok": true,
+  "secs": 0.0,
+  "info": 1000
+ },
+ "gltf_export_import": {
+  "ok": true,
+  "secs": 0.56,
+  "info": {
+   "glb_bytes": 157628
+  }
+ }
+}
