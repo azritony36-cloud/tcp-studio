@@ -90,3 +90,74 @@ def cyclorama(color=P["paper"], disc=True, disc_center=(0, 3.2, 2.0), disc_r=1.3
                                           rotation=(math.radians(90), 0, 0))
         d = bpy.context.object; d.name = "TCP_BlueDisc"; d.data.materials.append(_mat("TCP_Disc_Blue", P["blue"], 0.9))
     return o
+
+
+# ---------------------------------------------------------------- sport set (football)
+def football(radius=0.11, name="TCP_Football", panel=P["blue"], base=P["paper"]):
+    """Football from an icosphere: the 12 five-fold vertices become the dark 'pentagon' panels (TCP colours)."""
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=radius)
+    five = [v for v in bm.verts if len(v.link_edges) == 5]
+    me = bpy.data.meshes.new(name); m_base = _mat("TCP_Ball_Base", base, 0.35); m_pan = _mat("TCP_Ball_Panel", panel, 0.4)
+    bm.to_mesh(me)
+    me.materials.append(m_base); me.materials.append(m_pan)
+    centers = [v.co.copy() for v in five]; bm.free()
+    for p in me.polygons:
+        c = Vector(p.center)
+        if min((c - q).length for q in centers) < radius * 0.30: p.material_index = 1
+        p.use_smooth = True
+    print("BALL_PANEL_FACES", sum(1 for p in me.polygons if p.material_index == 1), "of", len(me.polygons))
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    sd = o.modifiers.new("Subdiv", "SUBSURF"); sd.levels = 1; sd.render_levels = 2
+    return o
+
+
+def pitch(size=60.0, name="TCP_Pitch"):
+    """Mown grass with stripes (procedural)."""
+    me = bpy.data.meshes.new(name); h = size / 2
+    me.from_pydata([(-h, -h, 0), (h, -h, 0), (h, h, 0), (-h, h, 0)], [], [(0, 1, 2, 3)])
+    o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o)
+    m = _mat("TCP_Grass", "#4F9A3A", 0.85); nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord"); wave = nt.nodes.new("ShaderNodeTexWave"); wave.wave_type = "BANDS"
+    wave.bands_direction = "Y"; wave.wave_profile = "SAW"; wave.inputs["Scale"].default_value = 0.035 * size
+    noise = nt.nodes.new("ShaderNodeTexNoise"); noise.inputs["Scale"].default_value = 60.0
+    stripes = nt.nodes.new("ShaderNodeMath"); stripes.operation = "GREATER_THAN"; stripes.inputs[1].default_value = 0.5
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    mix.inputs["A"].default_value = (*hexrgb("#4C9638"), 1); mix.inputs["B"].default_value = (*hexrgb("#5DAA45"), 1)
+    mix2 = nt.nodes.new("ShaderNodeMix"); mix2.data_type = "RGBA"; mix2.inputs["Factor"].default_value = 0.18
+    mix2.inputs["B"].default_value = (*hexrgb("#3E7F2E"), 1)
+    nt.links.new(tc.outputs["Generated"], wave.inputs["Vector"]); nt.links.new(wave.outputs["Fac"], stripes.inputs[0])
+    nt.links.new(stripes.outputs[0], mix.inputs["Factor"]); nt.links.new(mix.outputs["Result"], mix2.inputs["A"])
+    nt.links.new(tc.outputs["Generated"], noise.inputs["Vector"]); nt.links.new(noise.outputs["Fac"], mix2.inputs["Factor"])
+    nt.links.new(mix2.outputs["Result"], b.inputs["Base Color"])
+    me.materials.append(m); return o
+
+
+def goal(y=-7.0, width=3.0, height=2.0, depth=0.8, name="TCP_Goal"):
+    """Mini goal: white posts + wireframe net (roof, back, sides). Returns (root, net_back_y)."""
+    white = _mat("TCP_Goal_White", P["paper"], 0.4); netm = _mat("TCP_Net", "#F2F2F2", 0.7)
+    objs = []
+    def post(a, b, r=0.05):
+        a, b = Vector(a), Vector(b); d = b - a
+        bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r, depth=d.length, location=(a + b) / 2)
+        o = bpy.context.object; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+        o.data.materials.append(white); objs.append(o)
+        for p_ in o.data.polygons: p_.use_smooth = True
+    w = width / 2
+    post((-w, y, 0), (-w, y, height)); post((w, y, 0), (w, y, height)); post((-w, y, height), (w, y, height))
+    post((-w, y - depth, 0), (w, y - depth, 0), 0.03); post((-w, y, 0), (-w, y - depth, 0), 0.03); post((w, y, 0), (w, y - depth, 0), 0.03)
+    def net(corners, nu, nv, nm):
+        a, b, c, d = [Vector(q) for q in corners]; vs, fs = [], []
+        for j in range(nv + 1):
+            for i in range(nu + 1):
+                u, v = i / nu, j / nv; vs.append(tuple((a.lerp(b, u)).lerp(d.lerp(c, u), v)))
+        for j in range(nv):
+            for i in range(nu):
+                k = j * (nu + 1) + i; fs.append((k, k + 1, k + nu + 2, k + nu + 1))
+        me = bpy.data.meshes.new(nm); me.from_pydata(vs, [], fs); me.materials.append(netm)
+        o = bpy.data.objects.new(nm, me); bpy.context.scene.collection.objects.link(o)
+        wf = o.modifiers.new("Wire", "WIREFRAME"); wf.thickness = 0.008; objs.append(o); return o
+    back = net(((-w, y - depth, 0), (w, y - depth, 0), (w, y - depth * 0.6, height), (-w, y - depth * 0.6, height)), 30, 20, name + "_NetBack")
+    net(((-w, y, height), (w, y, height), (w, y - depth * 0.6, height), (-w, y - depth * 0.6, height)), 30, 4, name + "_NetRoof")
+    for sx in (-1, 1):
+        net(((sx * w, y, 0), (sx * w, y - depth, 0), (sx * w, y - depth * 0.6, height), (sx * w, y, height)), 8, 20, name + "_NetSide")
+    return objs, back

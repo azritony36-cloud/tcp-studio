@@ -32,6 +32,10 @@ EXPRESSIONS = {
                       head=(8, 0, 4), smile=0, frown=0.75),
     "excited":   dict(brow_L=0.95, brow_R=0.95, tilt_L=-4, tilt_R=-4, lid_up=-0.15, lid_low=0.35, gaze=(0, 0.1),
                       head=(-5, 0, 3), smile=1.0, open=0.55, wide=0.25),
+    "determined": dict(brow_L=-0.35, brow_R=-0.35, tilt_L=-12, tilt_R=-12, lid_up=0.18, lid_low=0.35, gaze=(0, -0.1),
+                       head=(4, 0, 0), smile=0.1, wide=0.15, grimace=0.15),
+    "proud":     dict(brow_L=0.45, brow_R=0.45, tilt_L=2, tilt_R=2, lid_up=0.15, lid_low=0.4, gaze=(0, 0.05),
+                      head=(-6, 0, 5), smile=1.0, wide=0.2, open=0.1),
     "relieved":  dict(brow_L=0.3, brow_R=0.3, tilt_L=10, tilt_R=10, lid_up=0.45, lid_low=0.25, gaze=(0, 0.05),
                       head=(-4, 0, -6), smile=0.75, open=0.05),
 }
