@@ -1,6 +1,6 @@
 {
-  "name": "genius_v01",
-  "description": "TCP Genius v0.1: neat, clever young man. Tidy side-parted hair, round glasses, white collared shirt, Ink sweater vest with Acid Yellow V-trim, grey trousers, brown oxfords.",
+  "name": "mr_curiosity_v01",
+  "description": "MR CURIOSITY v0.1: TCP hero talent. Neat, clever young man: tidy side-parted hair, round glasses, white collared shirt, Ink sweater vest with Acid Yellow V-trim, grey trousers, brown oxfords.",
   "hair_style": "neat",
   "outfit": "shirt_vest",
   "glasses": true,
@@ -18,5 +18,7 @@
     "shoe": "#5A3A26",
     "sole": "#171717",
     "glasses": "#171717"
-  }
+  },
+  "display_name": "MR CURIOSITY",
+  "role": "Hero talent for TCP content (named by the founder, 4 Dec 2026)"
 }

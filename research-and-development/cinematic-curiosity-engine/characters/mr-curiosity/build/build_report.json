@@ -1,5 +1,5 @@
 {
- "build_secs": 1.2,
+ "build_secs": 2.9,
  "blender": "5.2.5 LTS",
  "objects": 29,
  "bones": 70,
@@ -57,7 +57,7 @@
   "mirror_err": 0.0773,
   "ok": true
  },
- "glb_bytes": 696632,
+ "glb_bytes": 693328,
  "ik_pole": {
   "L": [
    89.75,
@@ -76,5 +76,5 @@
    0.0002300538581578709
   ]
  },
- "blend_bytes": 555886
+ "blend_bytes": 554861
 }

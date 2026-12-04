@@ -16,7 +16,7 @@ The code lives in `research-and-development/cinematic-curiosity-engine/` on bran
 ## Modules (one skill, folders instead of sub-skills)
 | Proposed module | Where | Status v0.1 |
 |---|---|---|
-| tcp-3d-character | `characters/protagonist/` (`build_protagonist.py`, `tcp_rig.py`) | Protagonist v0.1: 70-bone rig, 8 expressions, IK arms/legs |
+| tcp-3d-character | `characters/protagonist/` (shared builder `build_protagonist.py`, `tcp_rig.py`); one JSON config per character | Protagonist v0.1; **MR CURIOSITY v0.1 (TCP hero talent, founder-named)** `characters/mr-curiosity/`. 70-bone rig, 8 expressions, IK arms/legs |
 | tcp-3d-environment | `environments/tcp_props.py` | Table, book, cyclorama |
 | tcp-cinematic-camera | `motion/tcp_motion.py` Timeline + camera keys in shot scripts | Dolly, push-in, impact shake |
 | tcp-scientific-visualisation | `anatomy/` (planned), `renderer/remotion-three/src/CapillaryTest.tsx` | Web capillary test only |
