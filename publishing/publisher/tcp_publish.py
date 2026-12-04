@@ -60,6 +60,8 @@ def utc(s: str) -> dt.datetime:
 def validate(page: str, ep: dict, for_upload: bool) -> list:
     errs = []
     m = ep['metadata']
+    if ep.get('upload_lock') or any(u['page'] == page for u in ledger()['uploads']):
+        errs.append(f'{page} is already uploaded (ledger / upload_lock): never upload it again')
     if not (1 <= len(m['title']) <= 100) or '<' in m['title'] or '>' in m['title']:
         errs.append('title must be 1-100 characters without < or >')
     if len(m['description'].encode()) > 5000 or '<' in m['description'] or '>' in m['description']:
@@ -289,6 +291,8 @@ def entry_for(page: str) -> dict:
     e = next((u for u in ledger()['uploads'] if u['page'] == page), None)
     if not e:
         sys.exit(f'{page} is not in the ledger')
+    if not e.get('video_id') or e['video_id'] == 'PENDING':
+        sys.exit(f'{page}: video ID not recorded yet; add it to publishing/ledger.json first')
     return e
 
 

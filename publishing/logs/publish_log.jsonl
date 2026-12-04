@@ -1,3 +1,5 @@
 {"time": "2026-12-03T21:30:03+00:00", "page": "P001", "event": "plan", "ok": true, "problems": []}
 {"time": "2026-12-03T21:36:51+00:00", "page": "P001", "event": "plan", "ok": true, "problems": []}
 {"time": "2026-12-03T21:37:57+00:00", "page": "P001", "event": "plan", "ok": true, "problems": []}
+{"time": "2026-12-04T07:29:15+00:00", "page": "P001", "event": "plan", "ok": false, "problems": ["P001 is already uploaded (ledger / upload_lock): never upload it again"]}
+{"time": "2026-12-04T07:29:15+00:00", "page": "P001", "event": "upload_refused", "problems": ["P001 is already uploaded (ledger / upload_lock): never upload it again"]}

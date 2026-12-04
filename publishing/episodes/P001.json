@@ -1,6 +1,6 @@
 {
  "page": "P001",
- "status": "FOUNDER APPROVED (official package 2026-12-03); ready for scheduled publication",
+ "status": "UPLOADED MANUALLY by the founder (4 Dec 2026); scheduled 2026-12-05T14:00:00Z. DO NOT UPLOAD AGAIN.",
  "files": {
   "video": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.mp4",
   "captions": "episodes/V01-P001-pop-a-pimple/TCP_P001_Final_v1.en.srt",
@@ -69,5 +69,6 @@
   "handle": "@TheCuriousPageStudio",
   "account": "TCP official Google account"
  },
- "notify_subscribers": true
+ "notify_subscribers": true,
+ "upload_lock": true
 }

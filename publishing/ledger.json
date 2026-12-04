@@ -1,3 +1,18 @@
 {
-  "uploads": []
+  "uploads": [
+    {
+      "page": "P001",
+      "video_id": "PENDING",
+      "sha256": "3cc4fa9851c81c8efa0f36f235431dd66771ecd6298273a92e4c81f9cf849226",
+      "publish_at": "2026-12-05T14:00:00Z",
+      "method": "manual (YouTube Studio, by the founder)",
+      "channel": "@TheCuriousPageStudio",
+      "status": "scheduled, verified in YouTube Studio by the founder",
+      "displayed_duration": "51 s",
+      "custom_thumbnail": true,
+      "playlist": "pending creation (Inside Your Body)",
+      "recorded_at": "2026-12-04",
+      "source": "TCP Official Publishing Update, 4 Dec 2026"
+    }
+  ]
 }
