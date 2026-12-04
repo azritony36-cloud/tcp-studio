@@ -15,16 +15,28 @@ from mathutils import Vector, Matrix, Euler
 from mathutils.bvhtree import BVHTree
 
 T0 = time.time()
-OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "."
+_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = _args[0] if _args else "."
+# Character config: defaults = the PAGE 001/002 protagonist. Pass a JSON file as the 2nd arg for another character.
+CFG = {"name": "protagonist_v01", "hair_style": "curly", "outfit": "tee", "glasses": False, "brow_scale": 1.0,
+       "head_scale": 1.24, "seed": 7, "colors": {}}
+if len(_args) > 1:
+    _c = json.load(open(_args[1])); CFG.update({k: v for k, v in _c.items() if k != "colors"}); CFG["colors"].update(_c.get("colors", {}))
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(HERE)
 SKILLS = os.path.abspath(os.path.join(HERE, "../../../../.claude/skills/scenario-blender-rigging/scripts"))
 sys.path.append(SKILLS)
 import bx_rig as R  # skill module (verified binding + weight report)
-from tcp_palette import hexrgb, PALETTE as P
+from tcp_palette import hexrgb, PALETTE as P0
 
-random.seed(7)
+random.seed(CFG["seed"])
+P = dict(P0); C = {"shirt": P0["blue"], "trim": P0["yellow"], "pants": "#2A2A35", "shoe": P0["paper"], "sole": P0["ink"],
+                    "vest": P0["ink"], "glasses": P0["ink"]}
+for k in ("skin", "hair", "iris"):
+    if k in CFG["colors"]: P[k] = CFG["colors"][k]
+C.update({k: v for k, v in CFG["colors"].items() if k in C})
+VEST = CFG["outfit"] == "shirt_vest"
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 COL = bpy.data.collections.new("TCP_Protagonist"); scene.collection.children.link(COL)
@@ -68,11 +80,13 @@ def ink_material():
 M = {
     "skin": mat("TCP_Skin", P["skin"], 0.55, sss=0.12),
     "hair": mat("TCP_Hair", P["hair"], 0.55, sheen=0.12),
-    "shirt": mat("TCP_Shirt_ElectricBlue", P["blue"], 0.8, sheen=0.3),
-    "trim": mat("TCP_Trim_AcidYellow", P["yellow"], 0.7),
-    "pants": mat("TCP_Trousers_Ink", "#2A2A35", 0.85, sheen=0.2),
-    "shoe": mat("TCP_Shoe_Paper", P["paper"], 0.5),
-    "sole": mat("TCP_Sole_Ink", P["ink"], 0.6),
+    "shirt": mat("TCP_Shirt", C["shirt"], 0.8, sheen=0.3),
+    "vest": mat("TCP_Vest_Knit", C["vest"], 0.9, sheen=0.5),
+    "glasses": mat("TCP_Glasses", C["glasses"], 0.35, coat=0.5),
+    "trim": mat("TCP_Trim", C["trim"], 0.7),
+    "pants": mat("TCP_Trousers", C["pants"], 0.85, sheen=0.2),
+    "shoe": mat("TCP_Shoe", C["shoe"], 0.4 if VEST else 0.5, coat=0.4 if VEST else 0.0),
+    "sole": mat("TCP_Sole", C["sole"], 0.6),
     "brow": mat("TCP_Brow", P["hair"], 0.7),
     "lip_ink": mat("TCP_Mouth_Ink", P["ink"], 0.6),
     "ink": ink_material(),
@@ -176,7 +190,7 @@ def ring(name, center, radius, minor, material, axis="Z", sx=1.0, sy=1.0, seg=48
 # ---------------------------------------------------------------- proportions (metres, Z up, faces -Y)
 # Stylised human: ~1.74 m incl. hair, head ~0.25 m (≈6.5 heads): youthful, not childish.
 H = Vector((0, 0, 1.575))         # head centre
-HS = 1.24                         # stylised head scale (big TCP head, built at 1.0 then scaled)
+HS = CFG["head_scale"]            # stylised head scale (big TCP head, built at 1.0 then scaled)
 ARM_A = math.radians(42)          # A-pose angle below horizontal
 def arm_pts(side):
     s = side; d = Vector((s * math.cos(ARM_A), 0, -math.sin(ARM_A)))
@@ -263,14 +277,15 @@ with bpy.context.temp_override(object=body, active_object=body, selected_objects
 smooth(body)
 
 # material zones by face centre: shirt / skin / trousers / shoes
-for k in ("skin", "shirt", "pants", "shoe", "sole"): body.data.materials.append(M[k])
-ZI = {k: i for i, k in enumerate(("skin", "shirt", "pants", "shoe", "sole"))}
+ZONES = ("skin", "shirt", "pants", "shoe", "sole", "vest")
+for k in ZONES: body.data.materials.append(M[k])
+ZI = {k: i for i, k in enumerate(ZONES)}
 def along(p, a, b):
     ab = b - a; return max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
 def zone(p):
     if p.z < 0.028: return "sole"
     if p.z < 0.155: return "shoe"
-    if abs(p.x) > 0.30: return "skin"                 # forearms, hands, thumbs
+    if abs(p.x) > 0.30 and not VEST: return "skin"    # forearms, hands, thumbs
     if p.z < 0.905 and abs(p.x) < 0.25: return "pants"
     for s in ("L", "R"):
         sgn = 1 if s == "L" else -1
@@ -281,8 +296,15 @@ def zone(p):
             t = along(p, J["sh." + s], J["el." + s])
             if (p - J["sh." + s]).length < 0.065 or (t < 0.6 and (p - J["sh." + s]).length < 0.29):
                 return "shirt"
+            if VEST and (p - J["wr." + s]).dot(J["d." + s]) < -0.012:
+                return "shirt"                       # long sleeves down to the wrist
             return "skin"
+    if VEST and abs(p.x) > 0.30: return "skin"
     if p.z > 1.392: return "skin"
+    if VEST:
+        armhole = abs(p.x) > 0.118 and p.z > 1.22
+        vneck = p.y < -0.02 and p.z > 1.17 and abs(p.x) < (p.z - 1.17) * 0.42
+        return "shirt" if (armhole or vneck) else "vest"
     return "shirt"
 for poly in body.data.polygons:
     poly.material_index = ZI[zone(poly.center)]
@@ -294,6 +316,7 @@ for v in body.data.vertices:
     zs = vz.get(v.index, set())
     if zs == {ZI["shirt"]}: v.co += v.normal * 0.007
     elif zs == {ZI["pants"]}: v.co += v.normal * 0.004
+    elif zs == {ZI["vest"]}: v.co += v.normal * 0.010
     elif zs <= {ZI["shoe"], ZI["sole"]}: v.co += v.normal * 0.006
 
 # ---------------------------------------------------------------- head
@@ -351,7 +374,7 @@ for side, sx in (("L", 1), ("R", -1)):
         t = k / 8.0
         x = sx * (0.016 + 0.044 * t); z = 0.040 + 0.010 * math.sin(math.pi * min(1, t * 1.15)) - 0.004 * t
         y = face_y(x, z) - 0.004
-        bpts.append(tuple(H + Vector((x, y, z)))); brad.append(0.0082 * (1 - 0.40 * t) + 0.0022)
+        bpts.append(tuple(H + Vector((x, y, z)))); brad.append((0.0082 * (1 - 0.40 * t) + 0.0022) * CFG["brow_scale"])
     brow = tube("TCP_Brow." + side, bpts, brad, M["brow"], sides=10, flat=0.55)
     lids[("brow", side)] = brow
     # ear
@@ -413,7 +436,8 @@ for kname, kw in MOUTH_KEYS.items():
 mb = bpy.data.metaballs.new("TCP_HairMB"); mb.resolution = 0.006; mb.render_resolution = 0.004; mb.threshold = 0.6
 mbo = link(bpy.data.objects.new("TCP_Hair", mb)); mbo.location = H
 N = 420; golden = math.pi * (3 - math.sqrt(5)); placed = 0
-for i in range(N):
+NEAT = CFG["hair_style"] == "neat"
+for i in range(N if not NEAT else 0):
     zz = 1 - 2 * (i + 0.5) / N; r = math.sqrt(1 - zz * zz); th = golden * i
     ux, uy, uz = math.cos(th) * r, math.sin(th) * r, zz
     front = uy < -0.2
@@ -423,7 +447,24 @@ for i in range(N):
     p = Vector((ux * 0.098 * lift, uy * 0.108 * lift, uz * 0.128 * lift))
     if front: p += Vector((0.012 * (1 if ux < 0 else -0.3), -0.008, -0.004))   # swept fringe
     el = mb.elements.new(); el.co = p; el.radius = random.uniform(0.027, 0.037); placed += 1
-for k in range(14):   # a few forward curls over the forehead (the 2D design's wavy fringe)
+if NEAT:   # tidy short cut: smooth cap, side parting on his left, fringe swept to his right
+    N2 = 900
+    for i in range(N2):
+        zz = 1 - 2 * (i + 0.5) / N2; r = math.sqrt(1 - zz * zz); th = golden * i
+        ux, uy, uz = math.cos(th) * r, math.sin(th) * r, zz
+        front = uy < -0.2
+        keep = (uz > 0.66) if front else (uz > 0.10 if abs(ux) > 0.62 else uz > -0.50 + 0.25 * max(0.0, abs(ux) - 0.2) if uy > 0.3 else uz > 0.18)
+        if not keep: continue
+        if uz > 0.45 and abs(ux - 0.36) < 0.05 and uy < 0.45: continue           # side parting groove
+        top = max(0.0, uz - 0.3)
+        lift = (0.985 if abs(ux) > 0.62 else 1.0) + 0.05 * top * (1.0 if ux < 0.36 else 0.4)
+        q = Vector((ux * 0.098 * lift, uy * 0.108 * lift, uz * 0.128 * lift))
+        if front: q += Vector((-0.010 * top, -0.006, 0.002))                    # sweep toward his right
+        el = mb.elements.new(); el.co = q; el.radius = 0.024
+    for k in range(9):    # clean swept fringe line
+        a = 0.055 - 0.015 * k
+        el = mb.elements.new(); el.co = Vector((a, -0.083 + 0.02 * abs(a), 0.108 + 0.006 * (1 - k / 8) - 0.20 * a * a)); el.radius = 0.024
+for k in range(14 if not NEAT else 0):   # a few forward curls over the forehead (the 2D design's wavy fringe)
     a = -0.07 + 0.012 * k
     el = mb.elements.new(); el.co = Vector((a, -0.080 + 0.03 * abs(a), 0.100 - 0.25 * a * a + 0.006 * math.sin(k * 2.1)))
     el.radius = 0.020 + 0.004 * (k % 3)
@@ -437,23 +478,52 @@ hair.name = "TCP_Hair"; hair.data.materials.clear(); hair.data.materials.append(
 if hair.name not in COL.objects: COL.objects.link(hair)
 disp = hair.modifiers.new("Curls", "DISPLACE")
 tex = bpy.data.textures.new("TCP_CurlNoise", "VORONOI"); tex.noise_scale = 0.018; disp.texture = tex
-disp.strength = 0.006; disp.mid_level = 0.5
+disp.strength = 0.0015 if NEAT else 0.006; disp.mid_level = 0.5
+if NEAT: tex.noise_scale = 0.05
 # trim hair below the hairline at the face and ears
 hb = bmesh.new(); hb.from_mesh(hair.data)
 cut = [v for v in hb.verts if (v.co.y < -0.05 and v.co.z < 0.072 - 0.35 * max(0, abs(v.co.x) - 0.06))]
 bmesh.ops.delete(hb, geom=cut, context="VERTS"); hb.to_mesh(hair.data); hb.free()
 
+# round editorial glasses (genius / scholar silhouette)
+GLASSES = []
+if CFG["glasses"]:
+    RR = EYE_R * 1.55; rims = {}
+    for side, sx in (("L", 1), ("R", -1)):
+        c = eyes[side].location.copy() + Vector((sx * 0.002, -EYE_R * 1.55, 0.002))
+        pts = [tuple(c + Vector((RR * math.cos(2 * math.pi * k / 40), 0, RR * 0.92 * math.sin(2 * math.pi * k / 40)))) for k in range(41)]
+        g = tube("TCP_Glasses_Rim." + side, pts, [0.0021] * 41, M["glasses"], sides=8, caps=False); GLASSES.append(g); rims[side] = c
+        ear_y = face_y(sx * 0.092, 0.01) + 0.07
+        tmpl = [c + Vector((sx * RR, 0, 0)), c + Vector((sx * (RR + 0.012), 0.01, 0.002)), H + Vector((sx * 0.099, 0.0, 0.010)), H + Vector((sx * 0.101, 0.045, -0.004))]
+        GLASSES.append(tube("TCP_Glasses_Temple." + side, [tuple(v) for v in tmpl], [0.0017] * 4, M["glasses"], sides=6))
+    bl, br = rims["L"] - Vector((RR, 0, -0.004)), rims["R"] + Vector((RR, 0, 0.004))
+    mid = (bl + br) / 2 + Vector((0, -0.004, 0.006))
+    GLASSES.append(tube("TCP_Glasses_Bridge", [tuple(bl), tuple(mid), tuple(br)], [0.0019] * 3, M["glasses"], sides=6))
+
 # scale the whole head assembly about the head centre (parts were authored at 1.0)
-HEAD_PARTS = [head, nose, mouth, hair] + list(eyes.values()) + list(lids.values())
+HEAD_PARTS = [head, nose, mouth, hair] + list(eyes.values()) + list(lids.values()) + GLASSES
 for o in HEAD_PARTS:
     o.location = H + (o.location - H) * HS; o.scale = tuple(c * HS for c in o.scale)
 bpy.context.view_layer.update()
 
 # clothing details: yellow neckline trim, sleeve and shirt hems (rigid rings, bone-parented)
-collar = ring("TCP_Collar_Trim", J["neck0"] + Vector((0, -0.004, -0.004)), 0.060, 0.0075, M["trim"], sx=1.0, sy=0.95)
+collar = ring("TCP_Collar_Trim", J["neck0"] + Vector((0, -0.004, -0.004)), 0.060, 0.0075, M["shirt" if VEST else "trim"], sx=1.0, sy=0.95)
 hems = {}
 bpy.context.view_layer.update()
 BODY_BVH = BVHTree.FromObject(body, bpy.context.evaluated_depsgraph_get())
+def on_front(x, z, off=0.004):
+    hit = BODY_BVH.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))
+    return Vector((x, (hit[0].y if hit[0] else -0.09) - off, z))
+EXTRA = []   # (object, bone, outline)
+if VEST:
+    for sx in (1, -1):   # pointed shirt-collar flaps resting on the chest
+        a_, b_, c_ = on_front(sx * 0.016, 1.392, 0.003), on_front(sx * 0.062, 1.378, 0.002), on_front(sx * 0.036, 1.318, 0.002)
+        fl = mesh_obj("TCP_Collar_Flap." + ("L" if sx > 0 else "R"), [tuple(a_), tuple(b_), tuple(c_)], [(0, 1, 2)], M["shirt"])
+        sol = fl.modifiers.new("Solid", "SOLIDIFY"); sol.thickness = 0.004; sol.offset = 0
+        EXTRA.append((fl, "chest", 0.0018))
+        vpts = [on_front(sx * (0.0 + 0.42 * (z_ - 1.17)), z_, -0.003) for z_ in [1.17 + 0.0215 * k for k in range(10)]]
+        vt = tube("TCP_Vest_VTrim." + ("L" if sx > 0 else "R"), [tuple(v) for v in vpts], [0.0032] * len(vpts), M["trim"], sides=8)
+        EXTRA.append((vt, "chest", 0.0))
 def section(z, xsel=None):
     """Measured cross-section of the body surface at height z (rays cast inward from 72 directions)."""
     xs, ys = [], []
@@ -463,10 +533,11 @@ def section(z, xsel=None):
         if hit[0] is not None: xs.append(hit[0].x); ys.append(hit[0].y)
     return ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2)
 cx, cy, hx, hy = section(0.915)
-hems["waist"] = ring("TCP_Shirt_Hem", Vector((0, cy, 0.915)), hx + 0.004, 0.009, M["shirt"], sx=1.0, sy=(hy + 0.004) / (hx + 0.004))
+hems["waist"] = ring("TCP_Shirt_Hem", Vector((0, cy, 0.915)), hx + 0.006, 0.010, M["vest" if VEST else "shirt"], sx=1.0, sy=(hy + 0.006) / (hx + 0.006))
 SECTION = {"waist_half_x": round(hx, 3), "waist_half_y": round(hy, 3)}
 for side in ("L", "R"):
-    a, b = J["sh." + side], J["el." + side]; c = a.lerp(b, 0.60)
+    a, b = (J["el." + side], J["wr." + side]) if VEST else (J["sh." + side], J["el." + side])
+    c = a.lerp(b, 0.92 if VEST else 0.60)
     dv = (b - a).normalized()
     rr = [((v.co - c) - dv * (v.co - c).dot(dv)).length for v in body.data.vertices if abs((v.co - c).dot(dv)) < 0.012 and ((v.co - c) - dv * (v.co - c).dot(dv)).length < 0.09]
     o = ring("TCP_Sleeve_Hem." + side, (0, 0, 0), max(rr) + 0.003, 0.0075, M["shirt"])
@@ -478,7 +549,7 @@ for side in ("L", "R"):
 for o, t in ((body, 0.0042), (head, 0.0034), (hair, 0.0034), (nose, 0.0016), (collar, 0.002),
              (hems["waist"], 0.003), (hems["L"], 0.0025), (hems["R"], 0.0025),
              (lids[("ear", "L")], 0.002), (lids[("ear", "R")], 0.002),
-             (lids[("brow", "L")], 0.0012), (lids[("brow", "R")], 0.0012)):
+             (lids[("brow", "L")], 0.0012), (lids[("brow", "R")], 0.0012)) + tuple((o, t) for o, _, t in EXTRA if t):
     outline(o, t)
 for o in (body, head):
     subsurf(o, 1, 2)
@@ -591,19 +662,21 @@ with bpy.context.temp_override(object=body, active_object=body):
     bpy.ops.object.modifier_move_to_index(modifier=arm_mod.name, index=0)
 for o in (head, hair, nose, mouth, lids[("ear", "L")], lids[("ear", "R")]): bone_parent(o, "head")
 bone_parent(collar, "chest"); bone_parent(hems["waist"], "hips")
+for o, bn, _ in EXTRA: bone_parent(o, bn)
+for o in GLASSES: bone_parent(o, "head")
 for side in ("L", "R"):
     bone_parent(eyes[side], "eye." + side)
     bone_parent(lids[("up", side)], "lid_up." + side); bone_parent(lids[("low", side)], "lid_low." + side)
-    bone_parent(lids[("brow", side)], "brow." + side); bone_parent(hems[side], "upper_arm." + side)
+    bone_parent(lids[("brow", side)], "brow." + side); bone_parent(hems[side], ("forearm." if VEST else "upper_arm.") + side)
 
 wr = R.weight_report(body, rig)
 rig.data.pose_position = "POSE"; rig.show_in_front = False
 
 # ---------------------------------------------------------------- save + export
 scene.frame_start, scene.frame_end = 1, 1
-blend = os.path.join(OUT, "protagonist_v01.blend")
+blend = os.path.join(OUT, CFG["name"] + ".blend")
 bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-glb = os.path.join(OUT, "protagonist_v01.glb")
+glb = os.path.join(OUT, CFG["name"] + ".glb")
 try:
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_apply=False, export_skins=True,
                               export_morph=True, export_animations=False, use_selection=False)

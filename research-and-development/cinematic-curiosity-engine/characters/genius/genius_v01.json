@@ -1,0 +1,22 @@
+{
+  "name": "genius_v01",
+  "description": "TCP Genius v0.1: neat, clever young man. Tidy side-parted hair, round glasses, white collared shirt, Ink sweater vest with Acid Yellow V-trim, grey trousers, brown oxfords.",
+  "hair_style": "neat",
+  "outfit": "shirt_vest",
+  "glasses": true,
+  "brow_scale": 0.85,
+  "head_scale": 1.22,
+  "seed": 11,
+  "colors": {
+    "skin": "#E3B48C",
+    "hair": "#1C1820",
+    "iris": "#4A3426",
+    "shirt": "#F8F5ED",
+    "vest": "#171717",
+    "trim": "#F4FF52",
+    "pants": "#6B6872",
+    "shoe": "#5A3A26",
+    "sole": "#171717",
+    "glasses": "#171717"
+  }
+}

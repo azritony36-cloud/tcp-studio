@@ -1,0 +1,80 @@
+{
+ "build_secs": 1.2,
+ "blender": "5.2.5 LTS",
+ "objects": 29,
+ "bones": 70,
+ "deform_bones": 51,
+ "body_verts": 1804,
+ "hair_faces": 8004,
+ "head_scale": 1.22,
+ "measured_section": {
+  "waist_half_x": 0.151,
+  "waist_half_y": 0.083
+ },
+ "mouth_shape_keys": [
+  "smile",
+  "frown",
+  "open",
+  "wide",
+  "O",
+  "grimace"
+ ],
+ "bind": {
+  "route": "auto",
+  "auto": {
+   "unweighted": 0,
+   "empty_inside": []
+  },
+  "stripped_cross_side": 20,
+  "body": {
+   "verts": 1804,
+   "groups": 51,
+   "unweighted": 0,
+   "sum_dev": 0,
+   "max_influences": 5,
+   "over4": 7,
+   "non_deform_groups": [],
+   "empty_inside": [],
+   "empty_major": [],
+   "mirror_pairs_sampled": 115,
+   "mirror_err": 0.0773,
+   "ok": true
+  },
+  "garments": {},
+  "ok": true
+ },
+ "weight_report": {
+  "verts": 1804,
+  "groups": 51,
+  "unweighted": 0,
+  "sum_dev": 0,
+  "max_influences": 5,
+  "over4": 7,
+  "non_deform_groups": [],
+  "empty_inside": [],
+  "empty_major": [],
+  "mirror_pairs_sampled": 115,
+  "mirror_err": 0.0773,
+  "ok": true
+ },
+ "glb_bytes": 696632,
+ "ik_pole": {
+  "L": [
+   89.75,
+   5.4855219799834125e-05
+  ],
+  "arm.L": [
+   -102.71,
+   0.0002299914979925783
+  ],
+  "R": [
+   90.25,
+   6.0701004198899157e-05
+  ],
+  "arm.R": [
+   -77.29,
+   0.0002300538581578709
+  ]
+ },
+ "blend_bytes": 555886
+}
